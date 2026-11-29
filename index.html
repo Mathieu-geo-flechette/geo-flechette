@@ -680,6 +680,53 @@
     .panel-header{min-height:68px;padding:15px 16px}.stage-label{margin:0 0 3px;color:var(--accent);font-size:.72rem;font-weight:850;letter-spacing:.05em;text-transform:uppercase}.panel-title{margin:0;font-size:1.08rem}.canvas-shell,.work-card .canvas-shell.is-empty{min-height:360px;background:#2e2a27}.workspace canvas{aspect-ratio:auto;object-fit:contain}.primary-upload{min-height:54px;border:0;border-radius:13px;background:var(--accent);color:#fff;font-weight:850}.primary-upload:hover{background:var(--accent-strong)!important}.upload-empty .hint{color:#d7cdc4}.loading-overlay{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(46,42,39,.8);color:#fff}.loading-overlay[hidden]{display:none}
     .action-panel{display:block;padding:12px;border-top:1px solid var(--line)}.action-panel .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.action-panel button[hidden]{display:none}.primary-button{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:800}.secondary-button{font-weight:750}.result-panel{margin-top:0;padding:18px;box-shadow:none}.result-panel:empty{display:none}.message[data-tone="warning"]{border-left:4px solid var(--warn);padding-left:14px}.message[data-tone="success"]{border-left:4px solid var(--olive);padding-left:14px}.primary-link{width:100%;border-radius:12px}.aruco-help{display:grid;gap:7px;margin:2px 0;padding-left:22px;color:var(--muted);line-height:1.4}.aruco-help li::marker{color:var(--warn)}
     @media(max-width:560px){.compact-settings{grid-template-columns:1fr}.canvas-shell,.work-card .canvas-shell.is-empty{min-height:310px}.action-panel .actions{grid-template-columns:1fr}}
+
+    /* Mobile : consigne ou résultat affiché comme panneau inférieur visible. */
+    .result-panel:not(:empty)::before {
+      content: "";
+      display: block;
+      width: 42px;
+      height: 4px;
+      margin: -4px auto 12px;
+      border-radius: 999px;
+      background: var(--line);
+    }
+
+    @media (max-width: 700px) {
+      body.has-output { padding-bottom: min(46vh, 390px); }
+
+      .result-panel:not(:empty) {
+        position: fixed;
+        z-index: 50;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 10px;
+        max-height: min(44vh, 380px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        margin: 0;
+        padding: 14px 16px 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255,255,255,.98);
+        box-shadow: 0 18px 52px rgba(34,27,22,.24);
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .result-panel:not(:empty) .message h2 { font-size: 1.18rem; }
+      .result-panel:not(:empty) .message p,
+      .result-panel:not(:empty) .aruco-help { font-size: .9rem; }
+      .result-panel:not(:empty) .result-grid { grid-template-columns: 1fr 1fr; }
+      .result-panel:not(:empty) .primary-link { position: sticky; bottom: 0; }
+
+      .app-header { padding-top: 12px; padding-bottom: 10px; }
+      .brand-mark { width: 38px; height: 38px; border-radius: 12px; }
+      .app-header h1 { font-size: 1.18rem; }
+      .compact-settings .control-group { padding: 10px 12px; }
+      .panel-header { min-height: 58px; padding: 11px 14px; }
+      .canvas-shell, .work-card .canvas-shell.is-empty { min-height: 56vh; max-height: 64vh; }
+      .action-panel { padding: 8px; }
+    }
   </style>
 </head>
 
@@ -870,7 +917,7 @@
         els.manualFrameBtn.hidden = state.stage !== "detectionFailed";
         els.retryBtn.hidden = state.stage !== "result";
         els.retakePhotoBtn.hidden = !["detectionFailed","impact","result","manualCorners"].includes(state.stage);
-        els.resetBtn.hidden = state.stage !== "result";
+        els.resetBtn.hidden = !["detectionFailed", "result"].includes(state.stage);
         if (els.loadingOverlay) els.loadingOverlay.hidden = !(state.busy || state.stage === "detecting");
         if (els.stageLabel) {
           const labels={empty:"Photo",detecting:"Analyse",detectionFailed:"Photo à reprendre",manualCorners:"Cadrage manuel",impact:"Impact",result:"Destination"};
@@ -1013,6 +1060,8 @@
           return;
         }
 
+        els.output.replaceChildren();
+        syncOutputVisibility();
         setBusy(true, "Lecture de la photo", "Préparation de l’image...");
         //setStep("Préparer la photo", "L’image est lue puis le cadre de la cible est recherché automatiquement.");
         showMessage("info", "Photo en cours de lecture", "L’image est redimensionnée pour accélérer l’analyse sans perdre les contours utiles.");
@@ -1232,7 +1281,10 @@
         const list=document.createElement("ul"); list.className="aruco-help";
         ["Les 4 repères sont entièrement visibles.","La cible remplit bien la photo et reste nette.","La fléchette et son ombre ne masquent aucun coin."].forEach(text=>{const li=document.createElement("li");li.textContent=text;list.append(li)});
         const end=document.createElement("p"); end.textContent="Sinon, utilisez « Placer les coins ».";
-        root.append(title,body,list,end); els.output.replaceChildren(root);
+        root.append(title, body, list, end);
+        els.output.replaceChildren(root);
+        syncOutputVisibility();
+        syncOutputVisibility();
       }
 
       function applyFrameCorners(corners, detection = null) {
@@ -1448,7 +1500,8 @@
         clearCanvas(ctx, els.canvas);
         els.photoEmpty.classList.remove("is-hidden");
         setCanvasShellEmpty(true);
-        showMessage("info", "Nouvelle partie", "Chargez une photo de la cible pour commencer.");
+        els.output.replaceChildren();
+        syncOutputVisibility();
         //setStatus("Prêt", "Chargez une photo pour commencer.", "info");
         //setStep("Choisir une photo", "Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre les quatre coins à la main.");
         syncControls();
@@ -1636,6 +1689,7 @@
 
         root.append(grid, primaryLink(data.mapsUrl, "Ouvrir dans Google Maps"));
         els.output.replaceChildren(root);
+        syncOutputVisibility();
       }
 
       function renderLyonResult(nearest, coordinates) {
@@ -1658,6 +1712,7 @@
         const maps = safeExternalUrl(place.maps) || googleMapsUrl(place.adresse || place.nom || `${coordinates.lat},${coordinates.lon}`);
         root.append(grid, primaryLink(maps, "Ouvrir dans Google Maps"));
         els.output.replaceChildren(root);
+        syncOutputVisibility();
       }
 
       function showMessage(tone, titleText, bodyText) {
@@ -1666,8 +1721,17 @@
         const body = document.createElement("p");
         title.textContent = titleText;
         body.textContent = bodyText;
-        root.append(title, body);
+        root.append(title);
+        if (bodyText) root.append(body);
         els.output.replaceChildren(root);
+        syncOutputVisibility();
+      }
+
+      function syncOutputVisibility() {
+        document.body.classList.toggle(
+          "has-output",
+          els.output.childElementCount > 0
+        );
       }
 
       function messageRoot(tone) {
@@ -2078,14 +2142,21 @@
       }
 
       function dedupeArucoMarkers(markers) {
-        const sorted = markers.slice().sort((a, b) => b.score - a.score || b.area - a.area);
+        // Un même marqueur peut produire plusieurs contours imbriqués.
+        // Le plus grand quadrilatère décodé correspond à son bord extérieur.
+        const sorted = markers.slice().sort((a, b) =>
+          b.area - a.area || b.score - a.score
+        );
         const unique = [];
 
         for (const marker of sorted) {
-          const duplicate = unique.some((item) => distance(item.center, marker.center) < Math.sqrt(Math.max(item.area, marker.area)) * 0.36);
+          const duplicate = unique.some((item) => {
+            if (item.id !== marker.id) return false;
+            const referenceSize = Math.sqrt(Math.max(item.area, marker.area));
+            return distance(item.center, marker.center) < referenceSize * 0.45;
+          });
           if (!duplicate) unique.push(marker);
         }
-
         return unique;
       }
 
@@ -2096,11 +2167,15 @@
         for (const marker of markers) {
           if (!expectedIds.has(marker.id)) continue;
           const previous = byId.get(marker.id);
-          if (!previous || marker.score > previous.score || (marker.score === previous.score && marker.area > previous.area)) {
+          if (
+            !previous ||
+            marker.area > previous.area * 1.03 ||
+            (Math.abs(marker.area - previous.area) <= previous.area * 0.03 &&
+             marker.score > previous.score)
+          ) {
             byId.set(marker.id, marker);
           }
         }
-
         return byId;
       }
 
@@ -2149,6 +2224,8 @@
       }
 
       function selectArucoFrameCorner(marker, role) {
+        // Le candidat retenu est le plus grand contour décodé du marqueur.
+        // Ces points sont donc les bords extérieurs des ArUco.
         const corners = orderCorners(marker.corners);
         if (role === "topLeft") return corners[0];
         if (role === "topRight") return corners[1];
