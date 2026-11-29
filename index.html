@@ -2292,26 +2292,19 @@
 
       function selectArucoFrameCorner(marker, role) {
         /*
-          Le décodeur lit un motif total de 6 x 6 cellules :
-          1 cellule de bordure noire + coeur utile 4 x 4 + 1 cellule de bordure.
+          Le contour détecté peut correspondre au coeur intérieur 4 x 4 de
+          l'ArUco au lieu de son contour physique complet 6 x 6.
 
-          Selon le seuillage, le contour OpenCV peut parfois suivre le coeur
-          intérieur au lieu du bord externe. Pour rendre le cadrage indépendant
-          de ce choix, on extrapole le quadrilatère détecté autour de son centre.
+          Pour garantir que les 4 marqueurs restent visibles à 100 % après le
+          recadrage, on extrapole systématiquement le quadrilatère détecté autour
+          de son centre avec un facteur légèrement supérieur à 6 / 4 = 1,5.
 
-          Si le contour correspond déjà au marqueur complet 6x6, aucune extension
-          importante n'est nécessaire. Si le contour correspond au coeur 4x4,
-          l'échelle géométrique correcte est 6/4 = 1,5.
-
-          On détecte le cas intérieur à partir du meilleur contour disponible :
-          les contours très proches du centre mais nettement plus petits que les
-          autres candidats de même ID sont déjà filtrés en amont. Le facteur 1,5
-          est appliqué explicitement ici pour récupérer le bord physique extérieur
-          attendu par la calibration de la cible.
+          Le facteur 1,55 ajoute une petite marge de sécurité pour compenser les
+          imprécisions de seuillage et d'approximation des contours.
         */
         const corners = orderCorners(marker.corners);
         const center = centroid(corners);
-        const scaleToOuter = marker.useInnerContourExpansion ? 1.5 : 1.0;
+        const scaleToOuter = 1.55;
 
         const outer = corners.map((point) => ({
           x: center.x + (point.x - center.x) * scaleToOuter,
