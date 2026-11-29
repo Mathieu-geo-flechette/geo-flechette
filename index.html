@@ -728,56 +728,33 @@
       .action-panel { padding: 8px; }
     }
 
-    /* Panneau mobile réductible : visible, mais il libère la photo au défilement. */
-    .output-toggle {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      z-index: 2;
-      min-width: 38px;
-      min-height: 34px;
-      padding: 5px 10px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: .78rem;
-      font-weight: 800;
-    }
-
-    .result-panel:not(:empty) { position: relative; }
-    .result-panel:not(:empty) .message { padding-right: 58px; }
-
+    /* V3 mobile : information visible sous les actions, sans masquer la photo. */
     @media (max-width: 700px) {
-      .result-panel.is-collapsed:not(:empty) {
-        max-height: 64px;
-        min-height: 64px;
-        overflow: hidden;
-        padding: 11px 58px 10px 14px;
+      body.has-output { padding-bottom: 0 !important; }
+
+      .result-panel:not(:empty) {
+        position: static !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 10px 0 0 !important;
+        padding: 13px 14px !important;
+        border-radius: 14px !important;
+        box-shadow: 0 8px 22px rgba(54,42,32,.09) !important;
       }
 
-      .result-panel.is-collapsed:not(:empty)::before { display: none; }
-      .result-panel.is-collapsed:not(:empty) .message {
-        display: block;
-        padding-right: 0;
+      .result-panel:not(:empty)::before { display: none !important; }
+      .result-panel:not(:empty) .message { gap: 6px; }
+      .result-panel:not(:empty) .message h2 { font-size: 1.05rem; }
+      .result-panel:not(:empty) .message p,
+      .result-panel:not(:empty) .aruco-help { font-size: .86rem; line-height: 1.3; }
+      .result-panel:not(:empty) .aruco-help { gap: 4px; margin: 0; }
+      .result-panel:not(:empty) .primary-link { position: static !important; margin-top: 10px; }
+
+      /* La photo reste l'élément central de l'écran. */
+      .canvas-shell, .work-card .canvas-shell.is-empty {
+        min-height: 48vh;
+        max-height: 58vh;
       }
-      .result-panel.is-collapsed:not(:empty) .message > *:not(h2),
-      .result-panel.is-collapsed:not(:empty) .result-grid,
-      .result-panel.is-collapsed:not(:empty) .primary-link,
-      .result-panel.is-collapsed:not(:empty) .wiki {
-        display: none !important;
-      }
-      .result-panel.is-collapsed:not(:empty) .message h2 {
-        overflow: hidden;
-        margin: 0;
-        padding-top: 9px;
-        color: var(--text);
-        font-size: .96rem;
-        line-height: 1.2;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      body.has-output.panel-collapsed { padding-bottom: 82px; }
     }
   </style>
 </head>
@@ -806,7 +783,6 @@
         imageMaxSide: 1800,
         detectionMaxSide: 1150,
         requestTimeoutMs: 6500,
-        arucoOuterScale: 1.10,
         cvUrl: "https://docs.opencv.org/4.x/opencv.js",
         heicUrl: "https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js",
         dbFiles: {
@@ -918,8 +894,6 @@
         busy: false,
         cvPromise: null,
         heicPromise: null,
-        outputCollapsed: false,
-        lastScrollY: 0,
         runSerial: 0,
         cityInfoCache: new Map(),
         db: {
@@ -959,8 +933,6 @@
         window.addEventListener("beforeunload", () => {
           disposeImage();
         });
-
-        window.addEventListener("scroll", handlePageScroll, { passive: true });
       }
 
       function syncControls() {
@@ -1118,7 +1090,6 @@
         }
 
         els.output.replaceChildren();
-        state.outputCollapsed = false;
         syncOutputVisibility();
         setBusy(true, "Lecture de la photo", "Préparation de l’image...");
         //setStep("Préparer la photo", "L’image est lue puis le cadre de la cible est recherché automatiquement.");
@@ -1342,6 +1313,7 @@
         root.append(title, body, list, end);
         els.output.replaceChildren(root);
         syncOutputVisibility();
+        syncOutputVisibility();
       }
 
       function applyFrameCorners(corners, detection = null) {
@@ -1558,7 +1530,6 @@
         els.photoEmpty.classList.remove("is-hidden");
         setCanvasShellEmpty(true);
         els.output.replaceChildren();
-        state.outputCollapsed = false;
         syncOutputVisibility();
         //setStatus("Prêt", "Chargez une photo pour commencer.", "info");
         //setStep("Choisir une photo", "Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre les quatre coins à la main.");
@@ -1785,76 +1756,11 @@
         syncOutputVisibility();
       }
 
-      function syncOutputVisibility(options = {}) {
-        const hasOutput = els.output.childElementCount > 0;
-        document.body.classList.toggle("has-output", hasOutput);
-
-        if (!hasOutput) {
-          state.outputCollapsed = false;
-          document.body.classList.remove("panel-collapsed");
-          els.output.classList.remove("is-collapsed");
-          return;
-        }
-
-        ensureOutputToggle();
-
-        if (options.expand !== false) {
-          setOutputCollapsed(false);
-        } else {
-          setOutputCollapsed(state.outputCollapsed);
-        }
-      }
-
-      function ensureOutputToggle() {
-        let button = els.output.querySelector(".output-toggle");
-        if (button) return button;
-
-        button = document.createElement("button");
-        button.type = "button";
-        button.className = "output-toggle";
-        button.setAttribute("aria-controls", "output");
-        button.addEventListener("click", () => {
-          setOutputCollapsed(!state.outputCollapsed);
-        });
-        els.output.prepend(button);
-        return button;
-      }
-
-      function setOutputCollapsed(collapsed) {
-        if (!els.output.childElementCount) collapsed = false;
-        state.outputCollapsed = Boolean(collapsed);
-        els.output.classList.toggle("is-collapsed", state.outputCollapsed);
+      function syncOutputVisibility() {
         document.body.classList.toggle(
-          "panel-collapsed",
-          state.outputCollapsed
+          "has-output",
+          els.output.childElementCount > 0
         );
-
-        const button = ensureOutputToggle();
-        button.textContent = state.outputCollapsed ? "Afficher" : "Réduire";
-        button.setAttribute("aria-expanded", String(!state.outputCollapsed));
-        button.setAttribute(
-          "aria-label",
-          state.outputCollapsed
-            ? "Afficher le panneau d’information"
-            : "Réduire le panneau d’information"
-        );
-      }
-
-      function handlePageScroll() {
-        const currentY = window.scrollY || document.documentElement.scrollTop || 0;
-        const delta = currentY - state.lastScrollY;
-        state.lastScrollY = currentY;
-
-        // Un défilement volontaire vers le bas réduit le panneau pour rendre
-        // la photo et les commandes accessibles. Un petit mouvement parasite
-        // ou le rebond iOS n'a aucun effet.
-        if (
-          delta > 18 &&
-          els.output.childElementCount > 0 &&
-          !state.outputCollapsed
-        ) {
-          setOutputCollapsed(true);
-        }
       }
 
       function messageRoot(tone) {
@@ -2167,11 +2073,16 @@
           const match = matchArucoPattern(matrix);
           if (!match) return null;
 
+          // Le contour est normalement le bord externe. La fonction ci-dessous
+          // repère les rares cas où OpenCV a accroché le carré intérieur.
+          const useInnerContourExpansion = looksLikeInnerArucoContour(gray);
+
           return {
             id: match.id,
             rotation: match.rotation,
             score: match.score,
             mismatch: match.mismatch,
+            useInnerContourExpansion,
             area,
             corners: points,
             center: centroid(points)
@@ -2183,6 +2094,29 @@
           deleteMat(warped);
           deleteMat(gray);
         }
+      }
+
+      function looksLikeInnerArucoContour(gray) {
+        const w = gray.cols;
+        const h = gray.rows;
+        const band = Math.max(2, Math.round(Math.min(w, h) * 0.06));
+        let edgeSum = 0;
+        let edgeCount = 0;
+
+        for (let y = 0; y < h; y += 1) {
+          for (let x = 0; x < w; x += 1) {
+            if (x < band || x >= w - band || y < band || y >= h - band) {
+              edgeSum += gray.data[y * w + x];
+              edgeCount += 1;
+            }
+          }
+        }
+
+        const edgeMean = edgeCount ? edgeSum / edgeCount : 0;
+        // Un vrai bord externe ArUco doit rester sombre après redressement.
+        // Une moyenne très claire indique que le contour choisi est probablement
+        // à l'intérieur du marqueur.
+        return edgeMean > 150;
       }
 
       function sampleArucoMatrix(gray, cells) {
@@ -2270,13 +2204,26 @@
         const unique = [];
 
         for (const marker of sorted) {
+          const sameLocation = markers.filter((candidate) => {
+            if (candidate === marker || candidate.id !== marker.id) return false;
+            const referenceSize = Math.sqrt(Math.max(candidate.area, marker.area));
+            return distance(candidate.center, marker.center) < referenceSize * 0.42;
+          });
+
+          const largestArea = Math.max(marker.area, ...sameLocation.map((m) => m.area));
+          const outerCandidateExists = largestArea > marker.area * 1.55;
+
+          if (outerCandidateExists) marker.useInnerContourExpansion = true;
+
           const duplicate = unique.some((item) => {
             if (item.id !== marker.id) return false;
-            const markerSize = Math.sqrt(Math.max(item.area, marker.area));
-            return distance(item.center, marker.center) < markerSize * 0.45;
+            const referenceSize = Math.sqrt(Math.max(item.area, marker.area));
+            return distance(item.center, marker.center) < referenceSize * 0.42;
           });
+
           if (!duplicate) unique.push(marker);
         }
+
         return unique;
       }
 
@@ -2345,26 +2292,36 @@
 
       function selectArucoFrameCorner(marker, role) {
         /*
-          Le contour détecté suit souvent le centre de l'épaisseur de la
-          bordure noire. Pour utiliser le bord physique extérieur du marqueur,
-          chaque sommet est éloigné du centre du marqueur.
+          Le décodeur lit un motif total de 6 x 6 cellules :
+          1 cellule de bordure noire + coeur utile 4 x 4 + 1 cellule de bordure.
 
-          CONFIG.arucoOuterScale = 1.10 ajoute 5 % de la largeur du marqueur
-          de chaque côté. Le cadre final englobe ainsi les ArUco au lieu de
-          s'arrêter sur leur bord intérieur.
+          Selon le seuillage, le contour OpenCV peut parfois suivre le coeur
+          intérieur au lieu du bord externe. Pour rendre le cadrage indépendant
+          de ce choix, on extrapole le quadrilatère détecté autour de son centre.
+
+          Si le contour correspond déjà au marqueur complet 6x6, aucune extension
+          importante n'est nécessaire. Si le contour correspond au coeur 4x4,
+          l'échelle géométrique correcte est 6/4 = 1,5.
+
+          On détecte le cas intérieur à partir du meilleur contour disponible :
+          les contours très proches du centre mais nettement plus petits que les
+          autres candidats de même ID sont déjà filtrés en amont. Le facteur 1,5
+          est appliqué explicitement ici pour récupérer le bord physique extérieur
+          attendu par la calibration de la cible.
         */
         const corners = orderCorners(marker.corners);
         const center = centroid(corners);
-        const factor = CONFIG.arucoOuterScale;
-        const outerCorners = corners.map((point) => ({
-          x: center.x + (point.x - center.x) * factor,
-          y: center.y + (point.y - center.y) * factor
+        const scaleToOuter = marker.useInnerContourExpansion ? 1.5 : 1.0;
+
+        const outer = corners.map((point) => ({
+          x: center.x + (point.x - center.x) * scaleToOuter,
+          y: center.y + (point.y - center.y) * scaleToOuter
         }));
 
-        if (role === "topLeft") return outerCorners[0];
-        if (role === "topRight") return outerCorners[1];
-        if (role === "bottomRight") return outerCorners[2];
-        return outerCorners[3];
+        if (role === "topLeft") return outer[0];
+        if (role === "topRight") return outer[1];
+        if (role === "bottomRight") return outer[2];
+        return outer[3];
       }
 
       function centroid(points) {
