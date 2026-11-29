@@ -2303,13 +2303,13 @@
           imprécisions de seuillage et d'approximation des contours.
         */
         const corners = orderCorners(marker.corners);
-        const center = centroid(corners);
+        /*const center = centroid(corners);
         const scaleToOuter = 1.55;
 
         const outer = corners.map((point) => ({
           x: center.x + (point.x - center.x) * scaleToOuter,
           y: center.y + (point.y - center.y) * scaleToOuter
-        }));
+        }));*/
 
         if (role === "topLeft") return outer[0];
         if (role === "topRight") return outer[1];
