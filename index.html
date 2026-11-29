@@ -685,20 +685,67 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* Interface mobile simplifiee : la logique de detection reste inchangee. */
+    .app-header { padding-bottom: 10px; }
+    .title-block { width: 100%; text-align: center; }
+    .eyebrow { margin-bottom: 3px; font-size: 1.05rem; text-transform: none; }
+    h1 { margin: 0; font-size: clamp(1rem, .92rem + .45vw, 1.25rem); color: var(--muted); font-weight: 600; }
+    .app-shell { gap: 12px; max-width: 760px; }
+    .setup-grid { grid-template-columns: 1fr 1fr; }
+    .control-panel, .canvas-panel, .result-panel { box-shadow: 0 8px 26px rgba(79,57,37,.09); }
+    .control-group { padding: 12px; }
+    .control-title { margin-bottom: 8px; font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .workspace-instruction { margin: 2px 0 8px; text-align: center; font-size: clamp(1.25rem,1.05rem + .9vw,1.8rem); line-height: 1.15; }
+    .panel-header { min-height: 0; padding: 10px 12px; }
+    .panel-title { width: 100%; text-align: center; font-size: .9rem; color: var(--muted); }
+    #photoMeta { display: none; }
+    .canvas-panel { border-radius: 12px; }
+    .canvas-shell { background: #2f2925; }
+    .upload-empty { width: min(320px,100%); }
+    .upload-button { min-height: 58px; border-style: solid; border-color: var(--accent); background: var(--accent); color:#fff; font-size:1.04rem; }
+    .upload-button:hover { background:var(--accent-strong); color:#fff; }
+    .upload-empty .hint { color:#d5c9bb; font-size:.82rem; }
+    .action-panel { display:flex; justify-content:center; padding:10px 12px; background:transparent; border:0; box-shadow:none; }
+    .action-panel .actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; }
+    .action-panel button { flex:0 1 auto; min-width:0; }
+    .primary-action { min-height:50px; padding:10px 22px; border-color:var(--accent); background:var(--accent); color:#fff; font-weight:800; }
+    .primary-action:hover:not(:disabled) { background:var(--accent-strong); color:#fff; }
+    .text-action { border-color:transparent; background:transparent; color:var(--muted); }
+    .text-action:hover:not(:disabled) { background:rgba(143,63,42,.08); }
+    .result-panel { margin-top:0; padding:16px; text-align:center; }
+    .result-panel:empty { display:none; }
+    .message { justify-items:center; }
+    .message h2 { font-size:clamp(1.45rem,1.15rem + 1.2vw,2.1rem); }
+    .message p { max-width:520px; }
+    .primary-link { width:100%; max-width:320px; }
+    .result-subtitle { color:var(--muted); margin:0; }
+    .corner-help { justify-content:center; }
+    [hidden] { display:none !important; }
+    @media (max-width:560px) {
+      .app-header { padding:12px 14px 8px; }
+      .app-shell { padding:0 10px 18px; }
+      .setup-grid { grid-template-columns:1fr 1fr; }
+      .control-group { padding:10px; }
+      .segment { padding:8px 6px; }
+      select { padding:0 8px; font-size:.9rem; }
+      .workspace-instruction { margin-top:4px; }
+      .panel-header { padding:8px 10px; }
+      .action-panel { padding:8px 4px; }
+      .result-panel { padding:14px 12px; }
+    }
   </style>
 </head>
 
 <body>
   <header class="app-header">
     <div class="title-block">
-      <p class="eyebrow">🎯 Geo Fléchette 🎯</p>
-      <h1>Une cible, un impact, une destination !</h1>
+      <p class="eyebrow">🎯 Geo Fléchette</p>
+      <h1>Une cible, un impact, une destination</h1>
     </div>
-
   </header>
-
   <main class="app-shell">
-    <section class="control-panel setup-grid" aria-label="Réglages">
+    <section class="control-panel setup-grid" aria-label="Réglages du jeu">
       <section class="control-group">
         <h2 class="control-title">Carte</h2>
         <div class="segmented" role="group" aria-label="Choix de la carte">
@@ -706,19 +753,14 @@
           <button class="segment" type="button" data-map="lyon" aria-pressed="false">Lyon</button>
         </div>
       </section>
-
-      <section id="optionsPanel" class="control-group" aria-label="Options de résultat"></section>
+      <section id="optionsPanel" class="control-group" aria-label="Type de résultat"></section>
     </section>
 
-
-
-    <section class="workspace" aria-label="Analyse de la cible">
-      <span class="step-kicker">Étape en cours</span>
-
+    <section class="workspace" aria-label="Jeu">
+      <h2 id="mainInstruction" class="workspace-instruction">Prenez une photo de la cible</h2>
       <article class="canvas-panel work-card">
-
         <div class="panel-header">
-          <h2 id="workTitle" class="panel-title">Charger la cible</h2>
+          <h3 id="workTitle" class="panel-title">Cible</h3>
           <span id="photoMeta" class="meta">Aucune image</span>
         </div>
         <div id="canvasShell" class="canvas-shell is-empty">
@@ -726,44 +768,26 @@
           <div id="photoEmpty" class="empty-state">
             <div class="upload-empty">
               <label class="upload-button" for="fileInput">
-                Choisir une photo
-                <input id="fileInput" type="file" accept="image/*,.heic,.heif" />
+                📷 Prendre une photo
+                <input id="fileInput" type="file" accept="image/*,.heic,.heif" capture="environment" />
               </label>
-              <p id="fileMeta" class="hint">Formats acceptés : JPEG, PNG, WebP, HEIC.</p>
+              <p id="fileMeta" class="hint">ou choisissez une image existante</p>
             </div>
           </div>
         </div>
         <div id="cornerHelp" class="corner-help" hidden aria-label="Coins du cadre"></div>
       </article>
 
-      <section class="control-panel action-panel" aria-label="Actions">
+      <section class="action-panel" aria-label="Actions">
         <div class="actions">
-          <button id="manualFrameBtn" class="secondary-button" type="button" disabled>Reprendre les coins</button>
-          <button id="retryBtn" class="secondary-button" type="button" disabled>Reprendre l’impact</button>
-          <button id="retakePhotoBtn" class="secondary-button">📷 Reprendre la photo</button>
-          <button id="resetBtn" class="danger-button" type="button" disabled>Nouvelle partie</button>
+          <button id="retakePhotoBtn" class="primary-action" type="button" hidden>📷 Reprendre la photo</button>
+          <button id="resetBtn" class="primary-action" type="button" hidden>📷 Rejouer</button>
+          <button id="retryBtn" class="text-action" type="button" hidden>Corriger l’impact</button>
+          <button id="manualFrameBtn" class="text-action" type="button" hidden>Ajuster le cadrage</button>
         </div>
       </section>
-
     </section>
-
-
     <section id="output" class="result-panel" aria-live="polite"></section>
-
-    <!-- 
-    <section class="control-panel step-card" aria-live="polite">
-      <div id="engineState" class="engine-pill">Analyse en veille</div>
-      <div id="statusBox" class="status-box" data-tone="info" role="status" aria-live="polite">
-        <strong id="statusTitle">Prêt</strong>
-        <span id="statusText" class="status-text">Chargez une photo pour commencer.</span>
-      </div>
-      <span class="step-kicker">Étape en cours</span>
-      <h2 id="stepTitle">Choisir une photo</h2>
-      <p id="stepText">Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre
-        les quatre coins à la main.</p>
-    </section>
--->
-
   </main>
 
   <script>
@@ -896,7 +920,7 @@
       function init() {
         clearCanvas(ctx, els.canvas);
         renderOptions();
-        showMessage("info", "Prêt", "Chargez une photo de la cible pour commencer.");
+        showMessage("info", "Prêt", "Prenez une photo pour commencer.");
         //setStep("Choisir une photo", "Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre les quatre coins à la main.");
         bindEvents();
         syncControls();
@@ -925,20 +949,36 @@
       }
 
       function syncControls() {
-        const canUseImage = state.imageReady && !state.busy;
-        const canSelectOnCanvas = canUseImage && (state.stage === "manualCorners" || state.targetReady);
-        els.manualFrameBtn.disabled = !canUseImage;
-        els.retryBtn.disabled = !state.targetReady || state.busy;
-        els.resetBtn.disabled = !state.imageReady && !state.clickPoint && !state.targetReady;
-        els.fileInput.disabled = state.busy;
-        els.canvas.classList.toggle("is-clickable", canSelectOnCanvas);
+          const canUseImage = state.imageReady && !state.busy;
+          const canSelectOnCanvas = canUseImage && (state.stage === "manualCorners" || state.targetReady);
+          els.manualFrameBtn.disabled = !canUseImage;
+          els.retryBtn.disabled = !state.targetReady || state.busy;
+          els.resetBtn.disabled = state.busy;
+          els.retakePhotoBtn.disabled = state.busy;
+          els.fileInput.disabled = state.busy;
+          els.canvas.classList.toggle("is-clickable", canSelectOnCanvas);
 
-        for (const button of els.mapButtons) {
-          const isCurrent = button.dataset.map === state.currentMap;
-          button.setAttribute("aria-pressed", String(isCurrent));
-          button.disabled = state.busy;
+          els.retakePhotoBtn.hidden = state.stage !== "detectionFailed";
+          els.manualFrameBtn.hidden = state.stage !== "detectionFailed" && state.stage !== "manualCorners";
+          els.retryBtn.hidden = state.stage !== "result";
+          els.resetBtn.hidden = state.stage !== "result";
+
+          const instructions = {
+            empty: "Prenez une photo de la cible",
+            detecting: "Analyse de la cible…",
+            detectionFailed: "Cible non détectée",
+            manualCorners: `Touchez le coin ${CORNER_LABELS[state.manualCorners.length] || "suivant"}`,
+            impact: "Touchez l’impact",
+            result: "Destination trouvée"
+          };
+          els.mainInstruction.textContent = instructions[state.stage] || "Geo Fléchette";
+
+          for (const button of els.mapButtons) {
+            const isCurrent = button.dataset.map === state.currentMap;
+            button.setAttribute("aria-pressed", String(isCurrent));
+            button.disabled = state.busy;
+          }
         }
-      }
 
       /*function setStep(title, text) {
         els.stepTitle.textContent = title;
@@ -1076,7 +1116,7 @@
 
         setBusy(true, "Lecture de la photo", "Préparation de l’image...");
         //setStep("Préparer la photo", "L’image est lue puis le cadre de la cible est recherché automatiquement.");
-        showMessage("info", "Photo en cours de lecture", "L’image est redimensionnée pour accélérer l’analyse sans perdre les contours utiles.");
+        showMessage("info", "Analyse de la cible…", "");
         clearWorkspaceState();
         state.clickPoint = null;
 
@@ -1232,7 +1272,7 @@
         els.canvas.height = state.targetCanvas.height;
         setCanvasShellEmpty(false);
         ctx.drawImage(state.targetCanvas, 0, 0);
-        els.workTitle.textContent = "Sélectionner l'impact";
+        els.workTitle.textContent = "Touchez directement la carte";
         els.photoMeta.textContent = `${els.canvas.width} x ${els.canvas.height}px`;
 
         if (state.clickPoint) {
@@ -1369,46 +1409,19 @@
         }
       }
 
-      function showArucoDetectionHelp(
-        introduction = "Les quatre repères ArUco n’ont pas été détectés."
-      ) {
-        const root = messageRoot("warning");
-
-        const title = document.createElement("h2");
-        title.textContent = "Reprenez la photo";
-
-        const intro = document.createElement("p");
-        intro.textContent = introduction;
-
-        const instructions = document.createElement("ul");
-        instructions.className = "aruco-help";
-
-        const recommendations = [
-          "Les quatre marqueurs noirs doivent être entièrement visibles.",
-          "Aucun marqueur ne doit être coupé par le bord de la photo.",
-          "La cible doit occuper une grande partie de l’image : ne prenez pas la photo de trop loin.",
-          "Gardez le téléphone raisonnablement face à la cible et évitez une perspective trop inclinée.",
-          "La fléchette ne doit masquer ou traverser aucun des quatre marqueurs.",
-          "L’ombre de la fléchette ne doit pas recouvrir un marqueur.",
-          "La photo doit être nette, sans flou de mouvement.",
-          "Évitez les reflets et les ombres fortes sur les motifs noirs et blancs.",
-          "Vérifiez que les quatre motifs restent suffisamment grands et lisibles dans la photo."
-        ];
-
-        for (const recommendation of recommendations) {
-          const item = document.createElement("li");
-          item.textContent = recommendation;
-          instructions.append(item);
+        function showArucoDetectionHelp(
+          introduction = "Les quatre repères ArUco n’ont pas été détectés."
+        ) {
+          const root = messageRoot("warning");
+          const title = document.createElement("h2");
+          title.textContent = "Cible non détectée";
+          const intro = document.createElement("p");
+          intro.textContent = introduction.includes("erreur")
+            ? "L’analyse a échoué. Reprenez la photo."
+            : "Vérifiez que les 4 marqueurs noirs sont entièrement visibles.";
+          root.append(title, intro);
+          els.output.replaceChildren(root);
         }
-
-        const conclusion = document.createElement("p");
-        conclusion.textContent =
-          "Appuyez sur « Reprendre la photo » après avoir corrigé le cadrage. Si les quatre ArUco restent difficiles à détecter, utilisez « Reprendre les coins » pour sélectionner manuellement les quatre coins extérieurs de la cible.";
-
-        root.append(title, intro, instructions, conclusion);
-        els.output.replaceChildren(root);
-      }
-
       function applyFrameCorners(corners, detection = null) {
         const ordered = orderCorners(corners);
         state.frameCorners = ordered;
@@ -1491,7 +1504,7 @@
         drawOriginalPhoto();
         renderCornerHelp();
         //setStep(title, text);
-        showMessage("info", "Sélection manuelle du cadre", "Touchez manuellement les quatre coins de la cible sur votre photo.");
+        showMessage("info", "Ajustez le cadrage", "Touchez les quatre coins dans l’ordre indiqué.");
         //setStatus("Sélection manuelle", "Touchez les quatre coins du cadre.", "info");
         syncControls();
       }
@@ -1591,7 +1604,7 @@
         drawTarget();
 
         runAnalysis();
-        els.workTitle.textContent = "Résultats";
+        els.workTitle.textContent = "Impact sélectionné";
 
       }
 
@@ -1601,7 +1614,7 @@
         state.clickPoint = null;
         state.stage = "impact";
         drawTarget();
-        showMessage("info", "Impact à reprendre", "Touchez le centre du nouvel impact sur la cible recadrée.");
+        showMessage("info", "Touchez le nouvel impact", "");
         //setStatus("Impact à reprendre", "Sélectionnez un point sur la cible.", "info");
         //setStep("Toucher l’impact", "Touchez le centre de l’impact sur la carte affichée.");
         syncControls();
@@ -1616,13 +1629,13 @@
         disposeImage();
         clearWorkspaceState();
         els.fileInput.value = "";
-        els.fileMeta.textContent = "Formats acceptés : JPEG, PNG, WebP, HEIC.";
+        els.fileMeta.textContent = "ou choisissez une image existante";
         els.photoMeta.textContent = "Aucune image";
-        els.workTitle.textContent = "Charger la cible";
+        els.workTitle.textContent = "Cible";
         clearCanvas(ctx, els.canvas);
         els.photoEmpty.classList.remove("is-hidden");
         setCanvasShellEmpty(true);
-        showMessage("info", "Nouvelle partie", "Chargez une photo de la cible pour commencer.");
+        showMessage("info", "Prêt", "Prenez une photo pour commencer.");
         //setStatus("Prêt", "Chargez une photo pour commencer.", "info");
         //setStep("Choisir une photo", "Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre les quatre coins à la main.");
         syncControls();
@@ -1785,55 +1798,43 @@
         renderLyonResult(nearest, coordinates);
       }
 
-      function renderFranceResult(data) {
-        const root = messageRoot("success");
-        const title = document.createElement("h2");
-        title.textContent = data.title;
-        root.append(title);
-
-        if (data.note) {
-          const note = document.createElement("p");
-          note.textContent = data.note;
-          root.append(note);
+        function renderFranceResult(data) {
+          const root = messageRoot("success");
+          const title = document.createElement("h2");
+          title.textContent = `🎯 ${data.title}`;
+          root.append(title);
+          const details = [data.department, data.region].filter(Boolean).join(" · ");
+          if (details) {
+            const subtitle = document.createElement("p");
+            subtitle.className = "result-subtitle";
+            subtitle.textContent = details;
+            root.append(subtitle);
+          }
+          if (data.note) {
+            const note = document.createElement("p");
+            note.textContent = data.note;
+            root.append(note);
+          }
+          root.append(primaryLink(data.mapsUrl, "Voir dans Google Maps"));
+          els.output.replaceChildren(root);
         }
-
-        const grid = resultGrid([
-          ["Latitude", data.coordinates.lat.toFixed(6)],
-          ["Longitude", data.coordinates.lon.toFixed(6)],
-          ["Région", data.region || "Non renseignée"],
-          ["Département", data.department || "Non renseigné"]
-        ]);
-
-        if (data.nearest) {
-          grid.append(resultItem("Distance base", `${numberFormat.format(data.nearest.distance)} km`));
+        function renderLyonResult(nearest, coordinates) {
+          const place = nearest.place;
+          const root = messageRoot("success");
+          const title = document.createElement("h2");
+          title.textContent = `🎯 ${place.nom || place.name || "Lieu inconnu"}`;
+          root.append(title);
+          const details = [place.type, place.commentaire].filter(Boolean).join(" · ");
+          if (details) {
+            const subtitle = document.createElement("p");
+            subtitle.className = "result-subtitle";
+            subtitle.textContent = details;
+            root.append(subtitle);
+          }
+          const maps = safeExternalUrl(place.maps) || googleMapsUrl(place.adresse || place.nom || `${coordinates.lat},${coordinates.lon}`);
+          root.append(primaryLink(maps, "Voir dans Google Maps"));
+          els.output.replaceChildren(root);
         }
-
-        root.append(grid, primaryLink(data.mapsUrl, "Ouvrir dans Google Maps"));
-        els.output.replaceChildren(root);
-      }
-
-      function renderLyonResult(nearest, coordinates) {
-        const place = nearest.place;
-        const root = messageRoot("success");
-        const title = document.createElement("h2");
-        title.textContent = place.nom || place.name || "Lieu inconnu";
-        root.append(title);
-
-        const grid = resultGrid([
-          ["Type", place.type || "Non renseigné"],
-          //["Commentaire", place.Commentaire || place.Commentaire || "Non renseignée"],
-          ["Commentaire", place.commentaire || place.commentaire || "Non renseignée"],
-
-          //["Adresse", place.adresse || place.address || "Non renseignée"],
-          //["Distance", `${numberFormat.format(nearest.distance)} km`],
-          //["GPS", `${coordinates.lat.toFixed(6)}, ${coordinates.lon.toFixed(6)}`]
-        ]);
-
-        const maps = safeExternalUrl(place.maps) || googleMapsUrl(place.adresse || place.nom || `${coordinates.lat},${coordinates.lon}`);
-        root.append(grid, primaryLink(maps, "Ouvrir dans Google Maps"));
-        els.output.replaceChildren(root);
-      }
-
       function showMessage(tone, titleText, bodyText) {
         const root = messageRoot(tone);
         const title = document.createElement("h2");
