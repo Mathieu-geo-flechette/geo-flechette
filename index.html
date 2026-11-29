@@ -806,7 +806,8 @@
         imageMaxSide: 1800,
         detectionMaxSide: 1150,
         requestTimeoutMs: 6500,
-        arucoOuterScale: 1.10,
+        arucoOuterSearchMax: 1.65,
+        arucoOuterSearchStep: 0.05,
         cvUrl: "https://docs.opencv.org/4.x/opencv.js",
         heicUrl: "https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js",
         dbFiles: {
@@ -2167,14 +2168,17 @@
           const match = matchArucoPattern(matrix);
           if (!match) return null;
 
+          const outerCorners = refineArucoOuterCorners(src, points);
+          const outerArea = polygonArea(outerCorners);
+
           return {
             id: match.id,
             rotation: match.rotation,
             score: match.score,
             mismatch: match.mismatch,
-            area,
-            corners: points,
-            center: centroid(points)
+            area: outerArea,
+            corners: outerCorners,
+            center: centroid(outerCorners)
           };
         } finally {
           deleteMat(srcPts);
@@ -2183,6 +2187,158 @@
           deleteMat(warped);
           deleteMat(gray);
         }
+      }
+
+      function refineArucoOuterCorners(src, decodedCorners) {
+        /*
+          Le quadrilatère ayant permis de décoder l'ID n'est pas forcément le
+          bord physique du marqueur. Selon le seuillage, OpenCV peut accrocher
+          une limite située à l'intérieur de la bordure noire.
+
+          Cette fonction agrandit progressivement ce quadrilatère autour de son
+          centre, puis mesure la couronne périphérique de l'image redressée :
+          - tant que la couronne reste noire, le bord externe n'est pas dépassé ;
+          - dès que la couronne devient blanche, l'agrandissement a dépassé le
+            marqueur imprimé.
+
+          Le dernier facteur dont la couronne reste majoritairement noire est
+          retenu. La correction est donc déterminée par l'image et non par un
+          facteur arbitraire identique pour toutes les photos.
+        */
+        const ordered = orderCorners(decodedCorners);
+        const center = centroid(ordered);
+        let bestCorners = ordered;
+        let bestScale = 1;
+        let previousDarkRatio = 1;
+
+        for (
+          let scale = 1;
+          scale <= CONFIG.arucoOuterSearchMax + 0.0001;
+          scale += CONFIG.arucoOuterSearchStep
+        ) {
+          const candidate = ordered.map((point) => ({
+            x: center.x + (point.x - center.x) * scale,
+            y: center.y + (point.y - center.y) * scale
+          }));
+
+          if (!quadInsideImage(candidate, src.cols, src.rows, 1)) break;
+
+          const edge = measureWarpedQuadEdgeDarkness(src, candidate);
+          if (!edge) break;
+
+          /*
+            Sur le bon bord extérieur, au moins 64 % de la couronne doit être
+            sombre. Dès que ce taux chute franchement, la couronne inclut le
+            papier blanc autour du marqueur.
+          */
+          const stillOnBlackBorder =
+            edge.darkRatio >= 0.64 &&
+            edge.mean <= 142;
+
+          if (!stillOnBlackBorder) {
+            // Si la chute est très faible, elle peut provenir d'une ombre ou
+            // d'une interpolation. Sinon, le bord physique a été dépassé.
+            if (previousDarkRatio - edge.darkRatio > 0.10 || edge.mean > 155) {
+              break;
+            }
+            continue;
+          }
+
+          bestScale = scale;
+          bestCorners = candidate;
+          previousDarkRatio = edge.darkRatio;
+        }
+
+        // Une marge minime compense l'anti-crénelage de la transition noir/blanc,
+        // sans ajouter une cellule entière autour du marqueur.
+        const finalScale = Math.min(
+          CONFIG.arucoOuterSearchMax,
+          bestScale + CONFIG.arucoOuterSearchStep * 0.35
+        );
+
+        return ordered.map((point) => ({
+          x: center.x + (point.x - center.x) * finalScale,
+          y: center.y + (point.y - center.y) * finalScale
+        }));
+      }
+
+      function measureWarpedQuadEdgeDarkness(src, corners) {
+        const size = 96;
+        let srcPts = null;
+        let dstPts = null;
+        let transform = null;
+        let warped = null;
+        let gray = null;
+
+        try {
+          srcPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
+            corners[0].x, corners[0].y,
+            corners[1].x, corners[1].y,
+            corners[2].x, corners[2].y,
+            corners[3].x, corners[3].y
+          ]);
+          dstPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
+            0, 0,
+            size - 1, 0,
+            size - 1, size - 1,
+            0, size - 1
+          ]);
+          transform = cv.getPerspectiveTransform(srcPts, dstPts);
+          warped = new cv.Mat();
+          gray = new cv.Mat();
+          cv.warpPerspective(
+            src,
+            warped,
+            transform,
+            new cv.Size(size, size),
+            cv.INTER_LINEAR,
+            cv.BORDER_REPLICATE
+          );
+          cv.cvtColor(warped, gray, cv.COLOR_RGBA2GRAY);
+
+          const bandStart = Math.round(size * 0.04);
+          const bandEnd = Math.round(size * 0.13);
+          let sum = 0;
+          let dark = 0;
+          let count = 0;
+
+          for (let y = bandStart; y < size - bandStart; y += 1) {
+            for (let x = bandStart; x < size - bandStart; x += 1) {
+              const inRing =
+                x < bandEnd ||
+                x >= size - bandEnd ||
+                y < bandEnd ||
+                y >= size - bandEnd;
+              if (!inRing) continue;
+
+              const value = gray.data[y * size + x];
+              sum += value;
+              if (value < 118) dark += 1;
+              count += 1;
+            }
+          }
+
+          if (!count) return null;
+          return {
+            mean: sum / count,
+            darkRatio: dark / count
+          };
+        } finally {
+          deleteMat(srcPts);
+          deleteMat(dstPts);
+          deleteMat(transform);
+          deleteMat(warped);
+          deleteMat(gray);
+        }
+      }
+
+      function quadInsideImage(points, width, height, margin = 0) {
+        return points.every((point) =>
+          point.x >= margin &&
+          point.y >= margin &&
+          point.x < width - margin &&
+          point.y < height - margin
+        );
       }
 
       function sampleArucoMatrix(gray, cells) {
@@ -2344,27 +2500,13 @@
       }
 
       function selectArucoFrameCorner(marker, role) {
-        /*
-          Le contour détecté suit souvent le centre de l'épaisseur de la
-          bordure noire. Pour utiliser le bord physique extérieur du marqueur,
-          chaque sommet est éloigné du centre du marqueur.
-
-          CONFIG.arucoOuterScale = 1.10 ajoute 5 % de la largeur du marqueur
-          de chaque côté. Le cadre final englobe ainsi les ArUco au lieu de
-          s'arrêter sur leur bord intérieur.
-        */
+        // marker.corners a déjà été corrigé jusqu'au bord physique extérieur
+        // par refineArucoOuterCorners(). Aucune extrapolation fixe n'est ajoutée.
         const corners = orderCorners(marker.corners);
-        const center = centroid(corners);
-        const factor = CONFIG.arucoOuterScale;
-        const outerCorners = corners.map((point) => ({
-          x: center.x + (point.x - center.x) * factor,
-          y: center.y + (point.y - center.y) * factor
-        }));
-
-        if (role === "topLeft") return outerCorners[0];
-        if (role === "topRight") return outerCorners[1];
-        if (role === "bottomRight") return outerCorners[2];
-        return outerCorners[3];
+        if (role === "topLeft") return corners[0];
+        if (role === "topRight") return corners[1];
+        if (role === "bottomRight") return corners[2];
+        return corners[3];
       }
 
       function centroid(points) {
