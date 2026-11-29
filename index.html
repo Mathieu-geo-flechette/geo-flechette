@@ -609,6 +609,20 @@
       color: var(--warn);
     }
 
+
+    .aruco-help {
+      display: grid;
+      gap: 7px;
+      margin: 4px 0 0;
+      padding-left: 22px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .aruco-help li::marker {
+      color: var(--warn);
+    }
+
     @keyframes spin {
       to {
         transform: rotate(360deg);
@@ -671,131 +685,85 @@
         grid-template-columns: 1fr;
       }
     }
-
-    /* UX mobile, sobre et contextuelle */
-    :root{--bg:#f5f2ec;--surface:#fff;--surface-2:#faf7f2;--line:#e2dbd2;--text:#28231f;--muted:#756d65;--accent:#914832;--accent-strong:#743624;--accent-soft:#f5e4dc;--olive:#55705a;--warn:#a66a17;--danger:#b2473f;--radius:16px;--shadow:0 12px 34px rgba(54,42,32,.09)}
-    body{background:var(--bg)}
-    .app-header{max-width:760px;padding:22px 16px 14px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--accent-soft);font-size:1.35rem}.brand-name{margin:0 0 2px;color:var(--accent);font-size:.78rem;font-weight:850;letter-spacing:.06em;text-transform:uppercase}.app-header h1{margin:0;font-size:clamp(1.25rem,5vw,1.75rem)}
-    .app-shell{max-width:760px;gap:14px;padding:0 16px 32px}.control-panel,.canvas-panel,.result-panel{background:var(--surface)}.compact-settings{grid-template-columns:1fr 1fr;box-shadow:none}.compact-settings .control-group{display:grid;gap:7px;padding:14px;border:0}.setting-label,.control-title{margin:0;color:var(--muted);font-size:.78rem;font-weight:750}.field{margin-top:0}.segmented{gap:5px;padding:4px;border-radius:12px;background:var(--surface-2)}.segment{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700}.segment[aria-pressed="true"]{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(54,42,32,.1)}select{min-height:48px;border-radius:11px;background:var(--surface-2)}
-    .panel-header{min-height:68px;padding:15px 16px}.stage-label{margin:0 0 3px;color:var(--accent);font-size:.72rem;font-weight:850;letter-spacing:.05em;text-transform:uppercase}.panel-title{margin:0;font-size:1.08rem}.canvas-shell,.work-card .canvas-shell.is-empty{min-height:360px;background:#2e2a27}.workspace canvas{aspect-ratio:auto;object-fit:contain}.primary-upload{min-height:54px;border:0;border-radius:13px;background:var(--accent);color:#fff;font-weight:850}.primary-upload:hover{background:var(--accent-strong)!important}.upload-empty .hint{color:#d7cdc4}.loading-overlay{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(46,42,39,.8);color:#fff}.loading-overlay[hidden]{display:none}
-    .action-panel{display:block;padding:12px;border-top:1px solid var(--line)}.action-panel .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.action-panel button[hidden]{display:none}.primary-button{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:800}.secondary-button{font-weight:750}.result-panel{margin-top:0;padding:18px;box-shadow:none}.result-panel:empty{display:none}.message[data-tone="warning"]{border-left:4px solid var(--warn);padding-left:14px}.message[data-tone="success"]{border-left:4px solid var(--olive);padding-left:14px}.primary-link{width:100%;border-radius:12px}.aruco-help{display:grid;gap:7px;margin:2px 0;padding-left:22px;color:var(--muted);line-height:1.4}.aruco-help li::marker{color:var(--warn)}
-    @media(max-width:560px){.compact-settings{grid-template-columns:1fr}.canvas-shell,.work-card .canvas-shell.is-empty{min-height:310px}.action-panel .actions{grid-template-columns:1fr}}
-
-    /* Mobile : consigne ou résultat affiché comme panneau inférieur visible. */
-    .result-panel:not(:empty)::before {
-      content: "";
-      display: block;
-      width: 42px;
-      height: 4px;
-      margin: -4px auto 12px;
-      border-radius: 999px;
-      background: var(--line);
-    }
-
-    @media (max-width: 700px) {
-      body.has-output { padding-bottom: min(46vh, 390px); }
-
-      .result-panel:not(:empty) {
-        position: fixed;
-        z-index: 50;
-        right: 10px;
-        bottom: max(10px, env(safe-area-inset-bottom));
-        left: 10px;
-        max-height: min(44vh, 380px);
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        margin: 0;
-        padding: 14px 16px 16px;
-        border: 1px solid var(--line);
-        border-radius: 18px;
-        background: rgba(255,255,255,.98);
-        box-shadow: 0 18px 52px rgba(34,27,22,.24);
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .result-panel:not(:empty) .message h2 { font-size: 1.18rem; }
-      .result-panel:not(:empty) .message p,
-      .result-panel:not(:empty) .aruco-help { font-size: .9rem; }
-      .result-panel:not(:empty) .result-grid { grid-template-columns: 1fr 1fr; }
-      .result-panel:not(:empty) .primary-link { position: sticky; bottom: 0; }
-
-      .app-header { padding-top: 12px; padding-bottom: 10px; }
-      .brand-mark { width: 38px; height: 38px; border-radius: 12px; }
-      .app-header h1 { font-size: 1.18rem; }
-      .compact-settings .control-group { padding: 10px 12px; }
-      .panel-header { min-height: 58px; padding: 11px 14px; }
-      .canvas-shell, .work-card .canvas-shell.is-empty { min-height: 56vh; max-height: 64vh; }
-      .action-panel { padding: 8px; }
-    }
-
-    /* Panneau mobile réductible : visible, mais il libère la photo au défilement. */
-    .output-toggle {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      z-index: 2;
-      min-width: 38px;
-      min-height: 34px;
-      padding: 5px 10px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: .78rem;
-      font-weight: 800;
-    }
-
-    .result-panel:not(:empty) { position: relative; }
-    .result-panel:not(:empty) .message { padding-right: 58px; }
-
-    @media (max-width: 700px) {
-      .result-panel.is-collapsed:not(:empty) {
-        max-height: 64px;
-        min-height: 64px;
-        overflow: hidden;
-        padding: 11px 58px 10px 14px;
-      }
-
-      .result-panel.is-collapsed:not(:empty)::before { display: none; }
-      .result-panel.is-collapsed:not(:empty) .message {
-        display: block;
-        padding-right: 0;
-      }
-      .result-panel.is-collapsed:not(:empty) .message > *:not(h2),
-      .result-panel.is-collapsed:not(:empty) .result-grid,
-      .result-panel.is-collapsed:not(:empty) .primary-link,
-      .result-panel.is-collapsed:not(:empty) .wiki {
-        display: none !important;
-      }
-      .result-panel.is-collapsed:not(:empty) .message h2 {
-        overflow: hidden;
-        margin: 0;
-        padding-top: 9px;
-        color: var(--text);
-        font-size: .96rem;
-        line-height: 1.2;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      body.has-output.panel-collapsed { padding-bottom: 82px; }
-    }
   </style>
 </head>
 
 <body>
-  <header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">🎯</span><div><p class="brand-name">Géo Fléchette</p><h1>Un lancer, une destination</h1></div></div></header>
+  <header class="app-header">
+    <div class="title-block">
+      <p class="eyebrow">🎯 Geo Fléchette 🎯</p>
+      <h1>Une cible, un impact, une destination !</h1>
+    </div>
+
+  </header>
+
   <main class="app-shell">
-    <section class="control-panel setup-grid compact-settings" aria-label="Choix du jeu">
-      <section class="control-group"><span class="setting-label">Carte</span><div class="segmented" role="group" aria-label="Choix de la carte"><button class="segment" type="button" data-map="france" aria-pressed="true">France</button><button class="segment" type="button" data-map="lyon" aria-pressed="false">Lyon</button></div></section>
-      <section id="optionsPanel" class="control-group" aria-label="Type de destination"></section>
+    <section class="control-panel setup-grid" aria-label="Réglages">
+      <section class="control-group">
+        <h2 class="control-title">Carte</h2>
+        <div class="segmented" role="group" aria-label="Choix de la carte">
+          <button class="segment" type="button" data-map="france" aria-pressed="true">France</button>
+          <button class="segment" type="button" data-map="lyon" aria-pressed="false">Lyon</button>
+        </div>
+      </section>
+
+      <section id="optionsPanel" class="control-group" aria-label="Options de résultat"></section>
     </section>
-    <section class="workspace" aria-label="Jeu"><article class="canvas-panel work-card">
-      <div class="panel-header"><div><p id="stageLabel" class="stage-label">Photo</p><h2 id="workTitle" class="panel-title">Photographiez la cible</h2></div><span id="photoMeta" class="meta" hidden>Aucune image</span></div>
-      <div id="canvasShell" class="canvas-shell is-empty"><canvas id="canvas" width="960" height="960" aria-label="Photo de la cible"></canvas><div id="photoEmpty" class="empty-state"><div class="upload-empty"><label class="upload-button primary-upload" for="fileInput"><span>📷</span><span>Prendre une photo</span><input id="fileInput" type="file" accept="image/*,.heic,.heif" capture="environment" /></label><p id="fileMeta" class="hint">Cadrez toute la cible avec les 4 repères visibles.</p></div></div><div id="loadingOverlay" class="loading-overlay" hidden><span class="spinner"></span><strong>Analyse de la photo…</strong></div></div>
-      <div id="cornerHelp" class="corner-help" hidden aria-label="Coins de la cible"></div>
-      <section class="action-panel"><div class="actions"><button id="manualFrameBtn" class="secondary-button" type="button" disabled>Placer les coins</button><button id="retryBtn" class="secondary-button" type="button" disabled>Reprendre l’impact</button><button id="retakePhotoBtn" class="primary-button" type="button">Reprendre la photo</button><button id="resetBtn" class="secondary-button" type="button" disabled>Nouvelle partie</button></div></section>
-    </article></section>
+
+
+
+    <section class="workspace" aria-label="Analyse de la cible">
+      <span class="step-kicker">Étape en cours</span>
+
+      <article class="canvas-panel work-card">
+
+        <div class="panel-header">
+          <h2 id="workTitle" class="panel-title">Charger la cible</h2>
+          <span id="photoMeta" class="meta">Aucune image</span>
+        </div>
+        <div id="canvasShell" class="canvas-shell is-empty">
+          <canvas id="canvas" width="960" height="960" aria-label="Photo de la cible"></canvas>
+          <div id="photoEmpty" class="empty-state">
+            <div class="upload-empty">
+              <label class="upload-button" for="fileInput">
+                Choisir une photo
+                <input id="fileInput" type="file" accept="image/*,.heic,.heif" />
+              </label>
+              <p id="fileMeta" class="hint">Formats acceptés : JPEG, PNG, WebP, HEIC.</p>
+            </div>
+          </div>
+        </div>
+        <div id="cornerHelp" class="corner-help" hidden aria-label="Coins du cadre"></div>
+      </article>
+
+      <section class="control-panel action-panel" aria-label="Actions">
+        <div class="actions">
+          <button id="manualFrameBtn" class="secondary-button" type="button" disabled>Reprendre les coins</button>
+          <button id="retryBtn" class="secondary-button" type="button" disabled>Reprendre l’impact</button>
+          <button id="retakePhotoBtn" class="secondary-button">📷 Reprendre la photo</button>
+          <button id="resetBtn" class="danger-button" type="button" disabled>Nouvelle partie</button>
+        </div>
+      </section>
+
+    </section>
+
+
     <section id="output" class="result-panel" aria-live="polite"></section>
+
+    <!-- 
+    <section class="control-panel step-card" aria-live="polite">
+      <div id="engineState" class="engine-pill">Analyse en veille</div>
+      <div id="statusBox" class="status-box" data-tone="info" role="status" aria-live="polite">
+        <strong id="statusTitle">Prêt</strong>
+        <span id="statusText" class="status-text">Chargez une photo pour commencer.</span>
+      </div>
+      <span class="step-kicker">Étape en cours</span>
+      <h2 id="stepTitle">Choisir une photo</h2>
+      <p id="stepText">Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre
+        les quatre coins à la main.</p>
+    </section>
+-->
+
   </main>
 
   <script>
@@ -806,8 +774,6 @@
         imageMaxSide: 1800,
         detectionMaxSide: 1150,
         requestTimeoutMs: 6500,
-        arucoOuterSearchMax: 1.65,
-        arucoOuterSearchStep: 0.05,
         cvUrl: "https://docs.opencv.org/4.x/opencv.js",
         heicUrl: "https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js",
         dbFiles: {
@@ -847,8 +813,6 @@
         resetBtn: document.getElementById("resetBtn"),
         output: document.getElementById("output"),
         optionsPanel: document.getElementById("optionsPanel"),
-        loadingOverlay: document.getElementById("loadingOverlay"),
-        stageLabel: document.getElementById("stageLabel"),
         //statusBox: document.getElementById("statusBox"),
         //statusTitle: document.getElementById("statusTitle"),
         //statusText: document.getElementById("statusText"),
@@ -919,8 +883,6 @@
         busy: false,
         cvPromise: null,
         heicPromise: null,
-        outputCollapsed: false,
-        lastScrollY: 0,
         runSerial: 0,
         cityInfoCache: new Map(),
         db: {
@@ -934,7 +896,7 @@
       function init() {
         clearCanvas(ctx, els.canvas);
         renderOptions();
-        showMessage("info", "Prêt à jouer", "Prenez une photo de la cible.");
+        showMessage("info", "Prêt", "Chargez une photo de la cible pour commencer.");
         //setStep("Choisir une photo", "Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre les quatre coins à la main.");
         bindEvents();
         syncControls();
@@ -960,8 +922,6 @@
         window.addEventListener("beforeunload", () => {
           disposeImage();
         });
-
-        window.addEventListener("scroll", handlePageScroll, { passive: true });
       }
 
       function syncControls() {
@@ -972,16 +932,12 @@
         els.resetBtn.disabled = !state.imageReady && !state.clickPoint && !state.targetReady;
         els.fileInput.disabled = state.busy;
         els.canvas.classList.toggle("is-clickable", canSelectOnCanvas);
-        els.manualFrameBtn.hidden = state.stage !== "detectionFailed";
-        els.retryBtn.hidden = state.stage !== "result";
-        els.retakePhotoBtn.hidden = !["detectionFailed","impact","result","manualCorners"].includes(state.stage);
-        els.resetBtn.hidden = !["detectionFailed", "result"].includes(state.stage);
-        if (els.loadingOverlay) els.loadingOverlay.hidden = !(state.busy || state.stage === "detecting");
-        if (els.stageLabel) {
-          const labels={empty:"Photo",detecting:"Analyse",detectionFailed:"Photo à reprendre",manualCorners:"Cadrage manuel",impact:"Impact",result:"Destination"};
-          els.stageLabel.textContent=labels[state.stage]||"Géo Fléchette";
+
+        for (const button of els.mapButtons) {
+          const isCurrent = button.dataset.map === state.currentMap;
+          button.setAttribute("aria-pressed", String(isCurrent));
+          button.disabled = state.busy;
         }
-        for (const button of els.mapButtons) { const current=button.dataset.map===state.currentMap; button.setAttribute("aria-pressed",String(current)); button.disabled=state.busy; }
       }
 
       /*function setStep(title, text) {
@@ -1118,9 +1074,6 @@
           return;
         }
 
-        els.output.replaceChildren();
-        state.outputCollapsed = false;
-        syncOutputVisibility();
         setBusy(true, "Lecture de la photo", "Préparation de l’image...");
         //setStep("Préparer la photo", "L’image est lue puis le cadre de la cible est recherché automatiquement.");
         showMessage("info", "Photo en cours de lecture", "L’image est redimensionnée pour accélérer l’analyse sans perdre les contours utiles.");
@@ -1137,7 +1090,7 @@
           state.imageReady = true;
           state.imageName = file.name || "photo";
           state.stage = "detecting";
-          syncControls();
+
           drawOriginalPhoto();
           els.photoEmpty.classList.add("is-hidden");
           setCanvasShellEmpty(false);
@@ -1279,7 +1232,7 @@
         els.canvas.height = state.targetCanvas.height;
         setCanvasShellEmpty(false);
         ctx.drawImage(state.targetCanvas, 0, 0);
-        els.workTitle.textContent = "Touchez l’impact";
+        els.workTitle.textContent = "Sélectionner l'impact";
         els.photoMeta.textContent = `${els.canvas.width} x ${els.canvas.height}px`;
 
         if (state.clickPoint) {
@@ -1313,36 +1266,147 @@
         Detcet simple
       -----------------*/
       async function detectAndPrepareTarget(serial) {
-        let src=null;
+        let src = null;
+
         try {
           await ensureOpenCv();
-          if(serial!==state.runSerial)return;
-          src=cv.imread(buildPhotoCanvas());
-          const detection=detectArucoFrameCorners(src);
-          // detectFrameCorners(src) est volontairement désactivée.
-          if(!detection||!detection.corners){
-            state.stage="detectionFailed"; state.targetReady=false; state.clickPoint=null; state.frameCorners=null; state.frameConfidence=null;
-            drawOriginalPhoto(); els.workTitle.textContent="Reprenez la photo"; showArucoDetectionHelp(); syncControls(); return;
+
+          if (serial !== state.runSerial) {
+            return;
           }
-          applyFrameCorners(detection.corners,detection);
-          showMessage("info","Cible prête","Touchez le centre de l’impact sur la carte.");
-        } catch(error){
-          console.error("Erreur de détection ArUco",error);
-          state.stage="detectionFailed"; state.targetReady=false; state.clickPoint=null; state.frameCorners=null;
-          if(state.imageReady)drawOriginalPhoto(); els.workTitle.textContent="Reprenez la photo"; showArucoDetectionHelp(); syncControls();
-        } finally { deleteMat(src); }
+
+          const sourceCanvas = buildPhotoCanvas();
+          src = cv.imread(sourceCanvas);
+
+          /*
+          ============================================================
+          DÉTECTION AUTOMATIQUE DU CADRE
+          ============================================================
+
+          La détection automatique utilise uniquement les 4 marqueurs
+          ArUco suivants :
+
+          ID 0  = haut gauche
+          ID 10 = haut droit
+          ID 20 = bas droit
+          ID 30 = bas gauche
+
+          L'ancienne détection géométrique est volontairement désactivée,
+          car elle pouvait sélectionner un mauvais contour et produire un
+          recadrage incorrect.
+          ============================================================
+          */
+
+          const detection = detectArucoFrameCorners(src);
+
+          /*
+          ============================================================
+          ANCIEN FALLBACK GÉOMÉTRIQUE DÉSACTIVÉ
+          ============================================================
+
+          Le code de detectFrameCorners() et de ses fonctions associées
+          est conservé plus bas dans ce fichier pour pouvoir être réutilisé
+          ultérieurement, mais il n'est plus appelé ici.
+
+          Ancien comportement :
+
+          let detection = detectArucoFrameCorners(src);
+
+          if (!detection || !detection.corners) {
+            detection = detectFrameCorners(src);
+          }
+
+          ============================================================
+          */
+
+          if (!detection || !detection.corners) {
+            state.stage = "detectionFailed";
+            state.targetReady = false;
+            state.clickPoint = null;
+            state.frameCorners = null;
+            state.frameConfidence = null;
+
+            drawOriginalPhoto();
+
+            els.workTitle.textContent = "ArUco non détectés";
+            els.photoMeta.textContent =
+              `${els.canvas.width} x ${els.canvas.height}px`;
+
+            showArucoDetectionHelp();
+            syncControls();
+            return;
+          }
+
+          applyFrameCorners(detection.corners, detection);
+
+          showMessage(
+            "info",
+            "Cible chargée",
+            "Les quatre repères ont été détectés. Touchez maintenant l’impact de la fléchette sur la carte."
+          );
+        } catch (error) {
+          console.error("Erreur pendant la détection ArUco :", error);
+
+          state.stage = "detectionFailed";
+          state.targetReady = false;
+          state.clickPoint = null;
+          state.frameCorners = null;
+          state.frameConfidence = null;
+
+          if (state.imageReady) {
+            drawOriginalPhoto();
+          }
+
+          els.workTitle.textContent = "Détection impossible";
+
+          showArucoDetectionHelp(
+            "Une erreur est survenue pendant l’analyse de la photo."
+          );
+
+          syncControls();
+        } finally {
+          deleteMat(src);
+        }
       }
 
-      function showArucoDetectionHelp(){
-        const root=messageRoot("warning");
-        const title=document.createElement("h2"); title.textContent="Les 4 repères ne sont pas tous visibles";
-        const body=document.createElement("p"); body.textContent="Reprenez la photo en vérifiant ces trois points :";
-        const list=document.createElement("ul"); list.className="aruco-help";
-        ["Les 4 repères sont entièrement visibles.","La cible remplit bien la photo et reste nette.","La fléchette et son ombre ne masquent aucun coin."].forEach(text=>{const li=document.createElement("li");li.textContent=text;list.append(li)});
-        const end=document.createElement("p"); end.textContent="Sinon, utilisez « Placer les coins ».";
-        root.append(title, body, list, end);
+      function showArucoDetectionHelp(
+        introduction = "Les quatre repères ArUco n’ont pas été détectés."
+      ) {
+        const root = messageRoot("warning");
+
+        const title = document.createElement("h2");
+        title.textContent = "Reprenez la photo";
+
+        const intro = document.createElement("p");
+        intro.textContent = introduction;
+
+        const instructions = document.createElement("ul");
+        instructions.className = "aruco-help";
+
+        const recommendations = [
+          "Les quatre marqueurs noirs doivent être entièrement visibles.",
+          "Aucun marqueur ne doit être coupé par le bord de la photo.",
+          "La cible doit occuper une grande partie de l’image : ne prenez pas la photo de trop loin.",
+          "Gardez le téléphone raisonnablement face à la cible et évitez une perspective trop inclinée.",
+          "La fléchette ne doit masquer ou traverser aucun des quatre marqueurs.",
+          "L’ombre de la fléchette ne doit pas recouvrir un marqueur.",
+          "La photo doit être nette, sans flou de mouvement.",
+          "Évitez les reflets et les ombres fortes sur les motifs noirs et blancs.",
+          "Vérifiez que les quatre motifs restent suffisamment grands et lisibles dans la photo."
+        ];
+
+        for (const recommendation of recommendations) {
+          const item = document.createElement("li");
+          item.textContent = recommendation;
+          instructions.append(item);
+        }
+
+        const conclusion = document.createElement("p");
+        conclusion.textContent =
+          "Appuyez sur « Reprendre la photo » après avoir corrigé le cadrage. Si les quatre ArUco restent difficiles à détecter, utilisez « Reprendre les coins » pour sélectionner manuellement les quatre coins extérieurs de la cible.";
+
+        root.append(title, intro, instructions, conclusion);
         els.output.replaceChildren(root);
-        syncOutputVisibility();
       }
 
       function applyFrameCorners(corners, detection = null) {
@@ -1558,9 +1622,7 @@
         clearCanvas(ctx, els.canvas);
         els.photoEmpty.classList.remove("is-hidden");
         setCanvasShellEmpty(true);
-        els.output.replaceChildren();
-        state.outputCollapsed = false;
-        syncOutputVisibility();
+        showMessage("info", "Nouvelle partie", "Chargez une photo de la cible pour commencer.");
         //setStatus("Prêt", "Chargez une photo pour commencer.", "info");
         //setStep("Choisir une photo", "Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre les quatre coins à la main.");
         syncControls();
@@ -1748,7 +1810,6 @@
 
         root.append(grid, primaryLink(data.mapsUrl, "Ouvrir dans Google Maps"));
         els.output.replaceChildren(root);
-        syncOutputVisibility();
       }
 
       function renderLyonResult(nearest, coordinates) {
@@ -1771,7 +1832,6 @@
         const maps = safeExternalUrl(place.maps) || googleMapsUrl(place.adresse || place.nom || `${coordinates.lat},${coordinates.lon}`);
         root.append(grid, primaryLink(maps, "Ouvrir dans Google Maps"));
         els.output.replaceChildren(root);
-        syncOutputVisibility();
       }
 
       function showMessage(tone, titleText, bodyText) {
@@ -1780,82 +1840,8 @@
         const body = document.createElement("p");
         title.textContent = titleText;
         body.textContent = bodyText;
-        root.append(title);
-        if (bodyText) root.append(body);
+        root.append(title, body);
         els.output.replaceChildren(root);
-        syncOutputVisibility();
-      }
-
-      function syncOutputVisibility(options = {}) {
-        const hasOutput = els.output.childElementCount > 0;
-        document.body.classList.toggle("has-output", hasOutput);
-
-        if (!hasOutput) {
-          state.outputCollapsed = false;
-          document.body.classList.remove("panel-collapsed");
-          els.output.classList.remove("is-collapsed");
-          return;
-        }
-
-        ensureOutputToggle();
-
-        if (options.expand !== false) {
-          setOutputCollapsed(false);
-        } else {
-          setOutputCollapsed(state.outputCollapsed);
-        }
-      }
-
-      function ensureOutputToggle() {
-        let button = els.output.querySelector(".output-toggle");
-        if (button) return button;
-
-        button = document.createElement("button");
-        button.type = "button";
-        button.className = "output-toggle";
-        button.setAttribute("aria-controls", "output");
-        button.addEventListener("click", () => {
-          setOutputCollapsed(!state.outputCollapsed);
-        });
-        els.output.prepend(button);
-        return button;
-      }
-
-      function setOutputCollapsed(collapsed) {
-        if (!els.output.childElementCount) collapsed = false;
-        state.outputCollapsed = Boolean(collapsed);
-        els.output.classList.toggle("is-collapsed", state.outputCollapsed);
-        document.body.classList.toggle(
-          "panel-collapsed",
-          state.outputCollapsed
-        );
-
-        const button = ensureOutputToggle();
-        button.textContent = state.outputCollapsed ? "Afficher" : "Réduire";
-        button.setAttribute("aria-expanded", String(!state.outputCollapsed));
-        button.setAttribute(
-          "aria-label",
-          state.outputCollapsed
-            ? "Afficher le panneau d’information"
-            : "Réduire le panneau d’information"
-        );
-      }
-
-      function handlePageScroll() {
-        const currentY = window.scrollY || document.documentElement.scrollTop || 0;
-        const delta = currentY - state.lastScrollY;
-        state.lastScrollY = currentY;
-
-        // Un défilement volontaire vers le bas réduit le panneau pour rendre
-        // la photo et les commandes accessibles. Un petit mouvement parasite
-        // ou le rebond iOS n'a aucun effet.
-        if (
-          delta > 18 &&
-          els.output.childElementCount > 0 &&
-          !state.outputCollapsed
-        ) {
-          setOutputCollapsed(true);
-        }
       }
 
       function messageRoot(tone) {
@@ -1998,8 +1984,9 @@
           // Les IDs valident que ce sont les bons marqueurs, mais la géométrie
           // finale privilégie leur position réelle dans la photo.
           const byId = bestArucoMarkersById(markers);
+          const byPosition = buildArucoFrameFromPositions(byId, work.cols, work.rows);
           const byRole = buildArucoFrameFromRoles(byId, work.cols, work.rows);
-          const frame = byRole;
+          const frame = byPosition || byRole;
           if (!frame) return null;
 
           return {
@@ -2168,17 +2155,14 @@
           const match = matchArucoPattern(matrix);
           if (!match) return null;
 
-          const outerCorners = refineArucoOuterCorners(src, points);
-          const outerArea = polygonArea(outerCorners);
-
           return {
             id: match.id,
             rotation: match.rotation,
             score: match.score,
             mismatch: match.mismatch,
-            area: outerArea,
-            corners: outerCorners,
-            center: centroid(outerCorners)
+            area,
+            corners: points,
+            center: centroid(points)
           };
         } finally {
           deleteMat(srcPts);
@@ -2187,158 +2171,6 @@
           deleteMat(warped);
           deleteMat(gray);
         }
-      }
-
-      function refineArucoOuterCorners(src, decodedCorners) {
-        /*
-          Le quadrilatère ayant permis de décoder l'ID n'est pas forcément le
-          bord physique du marqueur. Selon le seuillage, OpenCV peut accrocher
-          une limite située à l'intérieur de la bordure noire.
-
-          Cette fonction agrandit progressivement ce quadrilatère autour de son
-          centre, puis mesure la couronne périphérique de l'image redressée :
-          - tant que la couronne reste noire, le bord externe n'est pas dépassé ;
-          - dès que la couronne devient blanche, l'agrandissement a dépassé le
-            marqueur imprimé.
-
-          Le dernier facteur dont la couronne reste majoritairement noire est
-          retenu. La correction est donc déterminée par l'image et non par un
-          facteur arbitraire identique pour toutes les photos.
-        */
-        const ordered = orderCorners(decodedCorners);
-        const center = centroid(ordered);
-        let bestCorners = ordered;
-        let bestScale = 1;
-        let previousDarkRatio = 1;
-
-        for (
-          let scale = 1;
-          scale <= CONFIG.arucoOuterSearchMax + 0.0001;
-          scale += CONFIG.arucoOuterSearchStep
-        ) {
-          const candidate = ordered.map((point) => ({
-            x: center.x + (point.x - center.x) * scale,
-            y: center.y + (point.y - center.y) * scale
-          }));
-
-          if (!quadInsideImage(candidate, src.cols, src.rows, 1)) break;
-
-          const edge = measureWarpedQuadEdgeDarkness(src, candidate);
-          if (!edge) break;
-
-          /*
-            Sur le bon bord extérieur, au moins 64 % de la couronne doit être
-            sombre. Dès que ce taux chute franchement, la couronne inclut le
-            papier blanc autour du marqueur.
-          */
-          const stillOnBlackBorder =
-            edge.darkRatio >= 0.64 &&
-            edge.mean <= 142;
-
-          if (!stillOnBlackBorder) {
-            // Si la chute est très faible, elle peut provenir d'une ombre ou
-            // d'une interpolation. Sinon, le bord physique a été dépassé.
-            if (previousDarkRatio - edge.darkRatio > 0.10 || edge.mean > 155) {
-              break;
-            }
-            continue;
-          }
-
-          bestScale = scale;
-          bestCorners = candidate;
-          previousDarkRatio = edge.darkRatio;
-        }
-
-        // Une marge minime compense l'anti-crénelage de la transition noir/blanc,
-        // sans ajouter une cellule entière autour du marqueur.
-        const finalScale = Math.min(
-          CONFIG.arucoOuterSearchMax,
-          bestScale + CONFIG.arucoOuterSearchStep * 0.35
-        );
-
-        return ordered.map((point) => ({
-          x: center.x + (point.x - center.x) * finalScale,
-          y: center.y + (point.y - center.y) * finalScale
-        }));
-      }
-
-      function measureWarpedQuadEdgeDarkness(src, corners) {
-        const size = 96;
-        let srcPts = null;
-        let dstPts = null;
-        let transform = null;
-        let warped = null;
-        let gray = null;
-
-        try {
-          srcPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
-            corners[0].x, corners[0].y,
-            corners[1].x, corners[1].y,
-            corners[2].x, corners[2].y,
-            corners[3].x, corners[3].y
-          ]);
-          dstPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
-            0, 0,
-            size - 1, 0,
-            size - 1, size - 1,
-            0, size - 1
-          ]);
-          transform = cv.getPerspectiveTransform(srcPts, dstPts);
-          warped = new cv.Mat();
-          gray = new cv.Mat();
-          cv.warpPerspective(
-            src,
-            warped,
-            transform,
-            new cv.Size(size, size),
-            cv.INTER_LINEAR,
-            cv.BORDER_REPLICATE
-          );
-          cv.cvtColor(warped, gray, cv.COLOR_RGBA2GRAY);
-
-          const bandStart = Math.round(size * 0.04);
-          const bandEnd = Math.round(size * 0.13);
-          let sum = 0;
-          let dark = 0;
-          let count = 0;
-
-          for (let y = bandStart; y < size - bandStart; y += 1) {
-            for (let x = bandStart; x < size - bandStart; x += 1) {
-              const inRing =
-                x < bandEnd ||
-                x >= size - bandEnd ||
-                y < bandEnd ||
-                y >= size - bandEnd;
-              if (!inRing) continue;
-
-              const value = gray.data[y * size + x];
-              sum += value;
-              if (value < 118) dark += 1;
-              count += 1;
-            }
-          }
-
-          if (!count) return null;
-          return {
-            mean: sum / count,
-            darkRatio: dark / count
-          };
-        } finally {
-          deleteMat(srcPts);
-          deleteMat(dstPts);
-          deleteMat(transform);
-          deleteMat(warped);
-          deleteMat(gray);
-        }
-      }
-
-      function quadInsideImage(points, width, height, margin = 0) {
-        return points.every((point) =>
-          point.x >= margin &&
-          point.y >= margin &&
-          point.x < width - margin &&
-          point.y < height - margin
-        );
       }
 
       function sampleArucoMatrix(gray, cells) {
@@ -2420,6 +2252,15 @@
       }
 
       function dedupeArucoMarkers(markers) {
+        /*
+          Plusieurs contours imbriqués peuvent être décodés pour un même
+          marqueur. Le contour intérieur a souvent un score légèrement
+          supérieur, mais il réduit le cadre final.
+
+          On regroupe donc les détections du même ID situées au même endroit
+          et on conserve en priorité le quadrilatère de plus grande aire :
+          c'est le bord extérieur du marqueur.
+        */
         const sorted = markers.slice().sort((a, b) =>
           b.area - a.area || b.score - a.score
         );
@@ -2428,30 +2269,46 @@
         for (const marker of sorted) {
           const duplicate = unique.some((item) => {
             if (item.id !== marker.id) return false;
-            const markerSize = Math.sqrt(Math.max(item.area, marker.area));
-            return distance(item.center, marker.center) < markerSize * 0.45;
+
+            const referenceSize = Math.sqrt(
+              Math.max(item.area, marker.area)
+            );
+
+            return distance(item.center, marker.center) <
+              referenceSize * 0.42;
           });
-          if (!duplicate) unique.push(marker);
+
+          if (!duplicate) {
+            unique.push(marker);
+          }
         }
+
         return unique;
       }
 
       function bestArucoMarkersById(markers) {
-        const expectedIds = new Set(ARUCO_FRAME_ROLES.map((item) => item.id));
+        const expectedIds = new Set(
+          ARUCO_FRAME_ROLES.map((item) => item.id)
+        );
         const byId = new Map();
 
         for (const marker of markers) {
           if (!expectedIds.has(marker.id)) continue;
+
           const previous = byId.get(marker.id);
+
           if (
             !previous ||
-            marker.area > previous.area * 1.03 ||
-            (Math.abs(marker.area - previous.area) <= previous.area * 0.03 &&
-             marker.score > previous.score)
+            marker.area > previous.area * 1.04 ||
+            (
+              Math.abs(marker.area - previous.area) <= previous.area * 0.04 &&
+              marker.score > previous.score
+            )
           ) {
             byId.set(marker.id, marker);
           }
         }
+
         return byId;
       }
 
@@ -2500,8 +2357,8 @@
       }
 
       function selectArucoFrameCorner(marker, role) {
-        // marker.corners a déjà été corrigé jusqu'au bord physique extérieur
-        // par refineArucoOuterCorners(). Aucune extrapolation fixe n'est ajoutée.
+        // marker.corners correspond désormais au plus grand contour décodé
+        // du marqueur, donc à son bord extérieur et non à un carré intérieur.
         const corners = orderCorners(marker.corners);
         if (role === "topLeft") return corners[0];
         if (role === "topRight") return corners[1];
@@ -2516,6 +2373,17 @@
         );
       }
 
+      /*
+      ============================================================
+      ANCIEN SYSTÈME DE DÉTECTION GÉOMÉTRIQUE DU CADRE
+      ============================================================
+
+      Ce système est volontairement désactivé dans
+      detectAndPrepareTarget(). Les fonctions sont conservées pour
+      d'éventuels essais futurs, mais detectFrameCorners() n'est plus
+      appelée dans le fonctionnement normal de l'application.
+      ============================================================
+      */
       function detectFrameCorners(src) {
         const maxSide = Math.max(src.cols, src.rows);
         const scale = Math.min(1, CONFIG.detectionMaxSide / maxSide);
