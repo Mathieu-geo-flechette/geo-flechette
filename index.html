@@ -1,46 +1,772 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="fr">
+
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Geo Fléchette France</title>
-<style>
-:root{color-scheme:light;--bg:#f3f0ea;--surface:#fffaf2;--surface2:#f8efe2;--line:#d8c9b7;--text:#2c2420;--muted:#74665b;--accent:#8f3f2a;--accent2:#6f301f;--success:#476348;--warning:#b87413;--danger:#b33a30;--shadow:0 10px 30px rgba(79,57,37,.10);--radius:18px}
-*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,rgba(143,63,42,.08),transparent 260px),linear-gradient(90deg,rgba(71,99,72,.05),transparent 500px),var(--bg);color:var(--text)}button,select,input{font:inherit}button,select,.upload-button{min-height:46px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text)}button,.upload-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;font-weight:720;cursor:pointer;transition:.16s ease}button:hover:not(:disabled),.upload-button:hover{border-color:#b9c1ca;background:var(--surface2)}button:active:not(:disabled),.upload-button:active{transform:translateY(1px)}button:disabled{opacity:.42;cursor:not-allowed}button[hidden]{display:none!important}button:focus-visible,select:focus-visible,.upload-button:focus-within{outline:3px solid rgba(143,63,42,.22);outline-offset:2px}select{width:100%;padding:0 12px;outline:none}a{color:inherit}
-.app-header{max-width:920px;margin:auto;padding:20px 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--accent);color:white;font-size:1.3rem;box-shadow:0 7px 18px rgba(143,63,42,.22)}h1,h2,h3,p{margin-top:0}.app-header h1{margin:0;font-size:clamp(1.15rem,4vw,1.55rem);line-height:1.1}.app-header p{margin:3px 0 0;color:var(--muted);font-size:.88rem}.app-shell{max-width:920px;margin:auto;padding:0 16px 32px;display:grid;gap:12px}
-.settings{border:1px solid var(--line);border-radius:15px;background:var(--surface);overflow:hidden}.settings summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;font-weight:750;cursor:pointer}.settings summary::-webkit-details-marker{display:none}.settings summary:after{content:"⌄";color:var(--muted)}.settings[open] summary:after{transform:rotate(180deg)}.settings-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.control-group{padding:14px}.control-group+.control-group{border-left:1px solid var(--line)}.control-title{margin:0 0 9px;font-size:.84rem;color:var(--muted)}.segmented{display:grid;grid-template-columns:1fr 1fr;gap:7px}.segment[aria-pressed=true]{border-color:rgba(143,63,42,.55);background:#f4d0bc;color:var(--accent2)}.field{display:grid;gap:7px}.field label{font-size:.82rem;color:var(--muted)}
-.guide{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #dec4b3;border-radius:15px;background:#fff6eb}.guide-step{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:850}.guide-copy{min-width:0}.guide h2{margin:0;font-size:1rem}.guide p{margin:2px 0 0;color:var(--muted);font-size:.88rem;line-height:1.3}
-.workspace{min-width:0}.canvas-panel,.result-panel,.action-panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}.canvas-panel{overflow:hidden}.panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:11px 14px;border-bottom:1px solid var(--line)}.panel-title{margin:0;font-size:.94rem}.meta{color:var(--muted);font-size:.78rem}.canvas-shell{position:relative;background:#25292d}.canvas-shell.is-empty{min-height:390px}.canvas-shell canvas{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;touch-action:pan-y}.empty-state{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}.empty-state.is-hidden{display:none}.upload-empty{display:grid;gap:10px;width:min(330px,100%)}.upload-button{min-height:58px;border:0;background:var(--accent);color:#fff;font-size:1rem;box-shadow:0 8px 20px rgba(143,63,42,.24)}.upload-button:hover{background:var(--accent2)}.upload-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.hint,.small-note{margin:0;color:#e9ded0;font-size:.82rem;line-height:1.4}.corner-help{display:flex;flex-wrap:wrap;gap:7px;padding:11px 14px;border-top:1px solid var(--line)}.corner-help[hidden]{display:none}.corner-dot{padding:6px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.78rem}.corner-dot.is-done{border-color:#8fc5aa;background:#eef4eb;color:var(--success)}
-.action-panel{margin-top:10px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:none}.quick-actions{display:flex;gap:8px;flex-wrap:wrap}.secondary-button{background:var(--surface)}.primary-button{border-color:var(--accent);background:var(--accent);color:#fff}.danger-button{color:var(--danger);background:transparent}.tools{position:relative}.tools summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 13px;border:1px solid var(--line);border-radius:13px;font-weight:720;cursor:pointer}.tools summary::-webkit-details-marker{display:none}.tools-body{position:absolute;right:0;bottom:54px;z-index:5;display:grid;gap:7px;width:min(280px,80vw);padding:9px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow)}
-.result-panel{padding:16px;box-shadow:none}.message{display:grid;gap:9px}.message h2{margin:0;font-size:clamp(1.25rem,5vw,1.8rem)}.message p{margin:0;color:var(--muted);line-height:1.45}.message[data-tone=success] h2{color:var(--success)}.message[data-tone=warning] h2{color:var(--warning)}.message[data-tone=error] h2{color:var(--danger)}.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0}.result-item{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}.result-item dt{margin-bottom:3px;color:var(--muted);font-size:.7rem;font-weight:800;text-transform:uppercase}.result-item dd{margin:0;font-weight:750;overflow-wrap:anywhere}.primary-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;width:fit-content;padding:10px 14px;border-radius:13px;background:var(--accent);color:#fff;text-decoration:none;font-weight:800}.wiki{padding-top:10px;border-top:1px solid var(--line);color:var(--muted);line-height:1.45}.wiki strong{display:block;color:var(--text)}.aruco-help{margin:0;padding-left:20px;color:var(--muted);line-height:1.42}.spinner{display:inline-block;width:14px;height:14px;border:2px solid #d8c9b7;border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:620px){.app-header{padding-top:13px}.app-header p{display:none}.brand-mark{width:38px;height:38px}.app-shell{padding:0 10px 18px;gap:9px}.settings-grid{grid-template-columns:1fr}.control-group+.control-group{border-left:0;border-top:1px solid var(--line)}.guide{position:sticky;top:6px;z-index:8;padding:10px 12px;box-shadow:0 6px 20px rgba(79,57,37,.10)}.canvas-shell.is-empty{min-height:56vh}.canvas-shell canvas{max-height:64vh}.panel-header{min-height:45px;padding:9px 11px}.action-panel{position:sticky;bottom:6px;z-index:9;background:rgba(255,250,242,.96);backdrop-filter:blur(10px)}.quick-actions{flex:1}.quick-actions button{flex:1}.result-grid{grid-template-columns:1fr}.result-panel{padding:14px}.tools-body{right:0}}
-.action-panel{min-height:66px;max-height:66px;padding:9px 10px;overflow:hidden}.action-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%;flex-wrap:nowrap}.action-strip button{min-width:0;min-height:46px;height:46px;padding:7px 7px;font-size:.8rem;line-height:1.05;white-space:normal;text-align:center}.action-strip button[hidden]{display:none!important}.tools{display:none!important}@media(max-width:620px){.action-panel{min-height:62px;max-height:62px;padding:7px}.action-strip{gap:5px}.action-strip button{min-height:46px;height:46px;padding:5px 3px;font-size:.71rem;letter-spacing:-.015em}.action-strip .danger-button{font-size:.69rem}}@media(max-width:380px){.action-strip button{font-size:.66rem;padding:4px 2px}}</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geo Fléchette France</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f0ea;
+      --surface: #fffaf2;
+      --surface-2: #f8efe2;
+      --surface-3: #f0dfcb;
+      --line: #d8c9b7;
+      --text: #2c2420;
+      --muted: #74665b;
+      --accent: #8f3f2a;
+      --accent-strong: #6f301f;
+      --accent-soft: #f4d0bc;
+      --olive: #476348;
+      --warn: #b87413;
+      --danger: #b33a30;
+      --info: #315f72;
+      --shadow: 0 18px 48px rgba(79, 57, 37, 0.14);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(180deg, rgba(143, 63, 42, 0.12), transparent 280px),
+        linear-gradient(90deg, rgba(71, 99, 72, 0.08), transparent 520px),
+        var(--bg);
+      color: var(--text);
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+
+    button,
+    .upload-button,
+    select {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    button,
+    .upload-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    button:hover:not(:disabled),
+    .upload-button:hover {
+      background: var(--surface-3);
+      border-color: #b99f82;
+    }
+
+    button:active:not(:disabled),
+    .upload-button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    select {
+      width: 100%;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    select:focus,
+    button:focus-visible,
+    .upload-button:focus-within {
+      outline: 3px solid rgba(143, 63, 42, 0.22);
+      outline-offset: 2px;
+    }
+
+    a {
+      color: var(--info);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px clamp(14px, 3vw, 32px) 14px;
+    }
+
+    .title-block {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 6px;
+      font-size: clamp(1.35rem, 1.2rem + 1vw, 2.15rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin-bottom: 0;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 242, 0.88);
+      color: var(--muted);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .engine-pill::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      content: "";
+    }
+
+    .engine-pill.is-ready::before {
+      background: var(--accent);
+    }
+
+    .engine-pill.is-error::before {
+      background: var(--danger);
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 clamp(14px, 3vw, 32px) 28px;
+    }
+
+    .control-panel,
+    .canvas-panel,
+    .result-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 242, 0.94);
+      box-shadow: var(--shadow);
+    }
+
+    .control-panel {
+      position: static;
+      top: auto;
+      align-self: start;
+      overflow: hidden;
+    }
+
+    .control-group {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .control-group:last-child {
+      border-bottom: 0;
+    }
+
+    .control-title,
+    .panel-title {
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+      line-height: 1.2;
+    }
+
+    .hint,
+    .meta,
+    .status-text,
+    .small-note {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .hint,
+    .small-note {
+      margin: 10px 0 0;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .segment[aria-pressed="true"] {
+      border-color: rgba(143, 63, 42, 0.62);
+      background: rgba(143, 63, 42, 0.12);
+      color: var(--accent-strong);
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .upload-button {
+      width: 100%;
+      min-height: 52px;
+      border-style: dashed;
+      background: rgba(143, 63, 42, 0.1);
+      border-color: rgba(143, 63, 42, 0.42);
+      font-weight: 800;
+    }
+
+    .upload-button input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .status-box {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff7ed;
+    }
+
+    .status-box strong {
+      font-size: 0.92rem;
+    }
+
+    .status-box[data-tone="success"] {
+      border-color: rgba(71, 99, 72, 0.48);
+    }
+
+    .status-box[data-tone="warning"] {
+      border-color: rgba(184, 116, 19, 0.45);
+    }
+
+    .status-box[data-tone="error"] {
+      border-color: rgba(179, 58, 48, 0.45);
+    }
+
+    .workspace {
+      min-width: 0;
+    }
+
+    .views {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .canvas-panel {
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      margin: 0;
+    }
+
+    .canvas-shell {
+      position: relative;
+      min-height: 0;
+      background:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%),
+        #2f2925;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-size: 24px 24px;
+    }
+
+    .canvas-shell.is-empty {
+      min-height: 320px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: pan-y;
+    }
+
+    #canvas.is-clickable {
+      cursor: crosshair;
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--muted);
+      text-align: center;
+      pointer-events: auto;
+    }
+
+    .empty-state.is-hidden {
+      display: none;
+    }
+
+    .workspace canvas {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+
+    .result-panel {
+      margin-top: 16px;
+      padding: 18px;
+    }
+
+    .message {
+      display: grid;
+      gap: 10px;
+    }
+
+    .message h2 {
+      margin-bottom: 0;
+      font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.8rem);
+      line-height: 1.12;
+    }
+
+    .message p {
+      margin-bottom: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .message[data-tone="error"] h2 {
+      color: #ffd4d4;
+    }
+
+    .message[data-tone="warning"] h2 {
+      color: #ffe6a8;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 0;
+    }
+
+    .result-item {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff7ed;
+    }
+
+    .result-item dt {
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .result-item dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-weight: 750;
+    }
+
+    .primary-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      width: fit-content;
+      max-width: 100%;
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      background: var(--accent-strong);
+      color: white;
+      font-weight: 800;
+    }
+
+    .primary-link:hover {
+      background: #8f3f2a;
+      text-decoration: none;
+    }
+
+    .wiki {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .wiki strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 900ms linear infinite;
+      vertical-align: -2px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .step-card {
+      padding: 18px;
+    }
+
+    .step-kicker {
+      display: inline-flex;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .step-card h2 {
+      margin-bottom: 6px;
+      font-size: clamp(1.1rem, 1rem + 0.6vw, 1.45rem);
+    }
+
+    .step-card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .work-card .canvas-shell {
+      display: block;
+    }
+
+    .work-card .canvas-shell.is-empty {
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+    }
+
+    .work-card canvas {
+      object-fit: fill;
+    }
+
+    .upload-empty {
+      display: grid;
+      gap: 12px;
+      width: min(360px, 100%);
+      pointer-events: auto;
+    }
+
+    .upload-empty .hint {
+      margin: 0;
+      color: #e9ded0;
+    }
+
+    .corner-help {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .corner-help[hidden] {
+      display: none;
+    }
+
+    .corner-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff7ed;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .corner-dot.is-done {
+      border-color: rgba(71, 99, 72, 0.45);
+      color: var(--olive);
+    }
+
+    .action-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 0.55fr);
+      gap: 12px;
+      align-items: stretch;
+      padding: 16px;
+    }
+
+    .action-panel .actions {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-content: start;
+    }
+
+    .secondary-button {
+      background: #fffaf2;
+    }
+
+    .danger-button {
+      border-color: rgba(179, 58, 48, 0.28);
+      color: var(--danger);
+    }
+
+    .message[data-tone="success"] h2 {
+      color: var(--olive);
+    }
+
+    .message[data-tone="error"] h2 {
+      color: var(--danger);
+    }
+
+    .message[data-tone="warning"] h2 {
+      color: var(--warn);
+    }
+
+
+    .aruco-help {
+      display: grid;
+      gap: 7px;
+      margin: 4px 0 0;
+      padding-left: 22px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .aruco-help li::marker {
+      color: var(--warn);
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .app-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .control-panel {
+        position: static;
+      }
+
+      .views {
+        grid-template-columns: 1fr;
+      }
+
+      .action-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-header {
+        padding-top: 16px;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+      }
+
+      .control-group,
+      .panel-header,
+      .result-panel {
+        padding: 14px;
+      }
+
+      .canvas-shell {
+        min-height: 240px;
+      }
+
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .engine-pill {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .setup-grid,
+      .action-panel .actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<header class="app-header">
-<div class="brand"><div aria-hidden="true" class="brand-mark">🎯</div><div><h1>Geo Fléchette</h1><p>Photographiez la cible, touchez l’impact, découvrez la destination.</p></div></div>
-</header>
-<main class="app-shell">
-<details class="settings">
-<summary>Options de jeu</summary>
-<div class="settings-grid">
-<section aria-label="Choix de la carte" class="control-group"><h2 class="control-title">Carte</h2><div aria-label="Choix de la carte" class="segmented" role="group"><button aria-pressed="true" class="segment" data-map="france" type="button">France</button><button aria-pressed="false" class="segment" data-map="lyon" type="button">Lyon</button></div></section>
-<section aria-label="Options de résultat" class="control-group" id="optionsPanel"></section>
-</div>
-</details>
-<section aria-live="polite" class="guide"><div class="guide-step" id="guideStep">1</div><div class="guide-copy"><h2 id="guideTitle">Prenez la cible en photo</h2><p id="guideText">Cadrez entièrement les quatre repères noirs.</p></div></section>
-<section aria-label="Analyse de la cible" class="workspace">
-<article class="canvas-panel">
-<div class="panel-header"><h2 class="panel-title" id="workTitle">Charger la cible</h2><span class="meta" id="photoMeta">Aucune image</span></div>
-<div class="canvas-shell is-empty" id="canvasShell"><canvas aria-label="Photo de la cible" height="960" id="canvas" width="960"></canvas><div class="empty-state" id="photoEmpty"><div class="upload-empty"><label class="upload-button" for="fileInput">Prendre ou choisir une photo<input accept="image/*,.heic,.heif" capture="environment" id="fileInput" type="file"/></label><p class="hint" id="fileMeta">Les 4 repères ArUco doivent être visibles.</p></div></div></div>
-<div aria-label="Coins du cadre" class="corner-help" hidden="" id="cornerHelp"></div>
-</article>
-<section aria-label="Actions" class="action-panel"><div class="quick-actions action-strip"><button class="primary-button" hidden="" id="retakePhotoBtn" type="button">Reprendre photo</button><button class="secondary-button" disabled="" hidden="" id="retryBtn" type="button">Replacer impact</button><button class="secondary-button" disabled="" id="manualFrameBtn" type="button">Coins manuels</button><button class="danger-button" disabled="" id="resetBtn" type="button">Nouvelle partie</button></div></section>
-</section>
-<section aria-live="polite" class="result-panel" id="output"></section>
-</main>
-<script>
+  <header class="app-header">
+    <div class="title-block">
+      <p class="eyebrow">🎯 Geo Fléchette 🎯</p>
+      <h1>Une cible, un impact, une destination !</h1>
+    </div>
+
+  </header>
+
+  <main class="app-shell">
+    <section class="control-panel setup-grid" aria-label="Réglages">
+      <section class="control-group">
+        <h2 class="control-title">Carte</h2>
+        <div class="segmented" role="group" aria-label="Choix de la carte">
+          <button class="segment" type="button" data-map="france" aria-pressed="true">France</button>
+          <button class="segment" type="button" data-map="lyon" aria-pressed="false">Lyon</button>
+        </div>
+      </section>
+
+      <section id="optionsPanel" class="control-group" aria-label="Options de résultat"></section>
+    </section>
+
+
+
+    <section class="workspace" aria-label="Analyse de la cible">
+      <span class="step-kicker">Étape en cours</span>
+
+      <article class="canvas-panel work-card">
+
+        <div class="panel-header">
+          <h2 id="workTitle" class="panel-title">Charger la cible</h2>
+          <span id="photoMeta" class="meta">Aucune image</span>
+        </div>
+        <div id="canvasShell" class="canvas-shell is-empty">
+          <canvas id="canvas" width="960" height="960" aria-label="Photo de la cible"></canvas>
+          <div id="photoEmpty" class="empty-state">
+            <div class="upload-empty">
+              <label class="upload-button" for="fileInput">
+                Choisir une photo
+                <input id="fileInput" type="file" accept="image/*,.heic,.heif" />
+              </label>
+              <p id="fileMeta" class="hint">Formats acceptés : JPEG, PNG, WebP, HEIC.</p>
+            </div>
+          </div>
+        </div>
+        <div id="cornerHelp" class="corner-help" hidden aria-label="Coins du cadre"></div>
+      </article>
+
+      <section class="control-panel action-panel" aria-label="Actions">
+        <div class="actions">
+          <button id="manualFrameBtn" class="secondary-button" type="button" disabled>Reprendre les coins</button>
+          <button id="retryBtn" class="secondary-button" type="button" disabled>Reprendre l’impact</button>
+          <button id="retakePhotoBtn" class="secondary-button">📷 Reprendre la photo</button>
+          <button id="resetBtn" class="danger-button" type="button" disabled>Nouvelle partie</button>
+        </div>
+      </section>
+
+    </section>
+
+
+    <section id="output" class="result-panel" aria-live="polite"></section>
+
+    <!-- 
+    <section class="control-panel step-card" aria-live="polite">
+      <div id="engineState" class="engine-pill">Analyse en veille</div>
+      <div id="statusBox" class="status-box" data-tone="info" role="status" aria-live="polite">
+        <strong id="statusTitle">Prêt</strong>
+        <span id="statusText" class="status-text">Chargez une photo pour commencer.</span>
+      </div>
+      <span class="step-kicker">Étape en cours</span>
+      <h2 id="stepTitle">Choisir une photo</h2>
+      <p id="stepText">Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre
+        les quatre coins à la main.</p>
+    </section>
+-->
+
+  </main>
+
+  <script>
     (() => {
       "use strict";
 
@@ -87,9 +813,6 @@
         resetBtn: document.getElementById("resetBtn"),
         output: document.getElementById("output"),
         optionsPanel: document.getElementById("optionsPanel"),
-          guideStep: document.getElementById("guideStep"),
-          guideTitle: document.getElementById("guideTitle"),
-          guideText: document.getElementById("guideText"),
         //statusBox: document.getElementById("statusBox"),
         //statusTitle: document.getElementById("statusTitle"),
         //statusText: document.getElementById("statusText"),
@@ -206,17 +929,15 @@
         const canSelectOnCanvas = canUseImage && (state.stage === "manualCorners" || state.targetReady);
         els.manualFrameBtn.disabled = !canUseImage;
         els.retryBtn.disabled = !state.targetReady || state.busy;
-        els.retryBtn.hidden = !state.targetReady;
-        els.retakePhotoBtn.hidden = !state.imageReady;
         els.resetBtn.disabled = !state.imageReady && !state.clickPoint && !state.targetReady;
         els.fileInput.disabled = state.busy;
         els.canvas.classList.toggle("is-clickable", canSelectOnCanvas);
+
         for (const button of els.mapButtons) {
           const isCurrent = button.dataset.map === state.currentMap;
           button.setAttribute("aria-pressed", String(isCurrent));
           button.disabled = state.busy;
         }
-        updateGuide();
       }
 
       /*function setStep(title, text) {
@@ -242,31 +963,6 @@
           //setStatus(title, text, isBusy ? "warning" : "info");
         }
         syncControls();
-      }
-
-      function updateGuide() {
-        if (!els.guideTitle) return;
-        let step = "1";
-        let title = "Prenez la cible en photo";
-        let text = "Cadrez entièrement les quatre repères noirs.";
-        if (state.busy) {
-          step = "…"; title = "Analyse en cours"; text = "Gardez cette page ouverte quelques secondes.";
-        } else if (state.stage === "manualCorners") {
-          step = String(Math.min(4, state.manualCorners.length + 1));
-          title = "Placez les quatre coins";
-          text = CORNER_LABELS[state.manualCorners.length] || "Validation du cadrage…";
-        } else if (state.stage === "detectionFailed") {
-          step = "!"; title = "Repères non détectés"; text = "Reprenez la photo ou placez les coins manuellement.";
-        } else if (state.targetReady && !state.clickPoint) {
-          step = "2"; title = "Touchez l’impact"; text = "Appuyez au centre exact du trou de la fléchette.";
-        } else if (state.targetReady && state.clickPoint) {
-          step = "✓"; title = "Destination trouvée"; text = "Consultez le résultat ou replacez l’impact.";
-        } else if (state.imageReady) {
-          step = "…"; title = "Recherche des repères"; text = "La cible va être recadrée automatiquement.";
-        }
-        els.guideStep.textContent = step;
-        els.guideTitle.textContent = title;
-        els.guideText.textContent = text;
       }
 
       function setMap(map) {
@@ -2601,5 +3297,7 @@
         }
       }
     })();
-  </script></body>
+  </script>
+</body>
+
 </html>
