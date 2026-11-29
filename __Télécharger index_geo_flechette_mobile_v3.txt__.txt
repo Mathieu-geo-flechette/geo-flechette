@@ -1,0 +1,3250 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geo Fléchette France</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f0ea;
+      --surface: #fffaf2;
+      --surface-2: #f8efe2;
+      --surface-3: #f0dfcb;
+      --line: #d8c9b7;
+      --text: #2c2420;
+      --muted: #74665b;
+      --accent: #8f3f2a;
+      --accent-strong: #6f301f;
+      --accent-soft: #f4d0bc;
+      --olive: #476348;
+      --warn: #b87413;
+      --danger: #b33a30;
+      --info: #315f72;
+      --shadow: 0 18px 48px rgba(79, 57, 37, 0.14);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(180deg, rgba(143, 63, 42, 0.12), transparent 280px),
+        linear-gradient(90deg, rgba(71, 99, 72, 0.08), transparent 520px),
+        var(--bg);
+      color: var(--text);
+    }
+
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+
+    button,
+    .upload-button,
+    select {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    button,
+    .upload-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    button:hover:not(:disabled),
+    .upload-button:hover {
+      background: var(--surface-3);
+      border-color: #b99f82;
+    }
+
+    button:active:not(:disabled),
+    .upload-button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    select {
+      width: 100%;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    select:focus,
+    button:focus-visible,
+    .upload-button:focus-within {
+      outline: 3px solid rgba(143, 63, 42, 0.22);
+      outline-offset: 2px;
+    }
+
+    a {
+      color: var(--info);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px clamp(14px, 3vw, 32px) 14px;
+    }
+
+    .title-block {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 6px;
+      font-size: clamp(1.35rem, 1.2rem + 1vw, 2.15rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin-bottom: 0;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 250, 242, 0.88);
+      color: var(--muted);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .engine-pill::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      content: "";
+    }
+
+    .engine-pill.is-ready::before {
+      background: var(--accent);
+    }
+
+    .engine-pill.is-error::before {
+      background: var(--danger);
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 clamp(14px, 3vw, 32px) 28px;
+    }
+
+    .control-panel,
+    .canvas-panel,
+    .result-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 250, 242, 0.94);
+      box-shadow: var(--shadow);
+    }
+
+    .control-panel {
+      position: static;
+      top: auto;
+      align-self: start;
+      overflow: hidden;
+    }
+
+    .control-group {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .control-group:last-child {
+      border-bottom: 0;
+    }
+
+    .control-title,
+    .panel-title {
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+      line-height: 1.2;
+    }
+
+    .hint,
+    .meta,
+    .status-text,
+    .small-note {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .hint,
+    .small-note {
+      margin: 10px 0 0;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .segment[aria-pressed="true"] {
+      border-color: rgba(143, 63, 42, 0.62);
+      background: rgba(143, 63, 42, 0.12);
+      color: var(--accent-strong);
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .upload-button {
+      width: 100%;
+      min-height: 52px;
+      border-style: dashed;
+      background: rgba(143, 63, 42, 0.1);
+      border-color: rgba(143, 63, 42, 0.42);
+      font-weight: 800;
+    }
+
+    .upload-button input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .status-box {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff7ed;
+    }
+
+    .status-box strong {
+      font-size: 0.92rem;
+    }
+
+    .status-box[data-tone="success"] {
+      border-color: rgba(71, 99, 72, 0.48);
+    }
+
+    .status-box[data-tone="warning"] {
+      border-color: rgba(184, 116, 19, 0.45);
+    }
+
+    .status-box[data-tone="error"] {
+      border-color: rgba(179, 58, 48, 0.45);
+    }
+
+    .workspace {
+      min-width: 0;
+    }
+
+    .views {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .canvas-panel {
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 58px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      margin: 0;
+    }
+
+    .canvas-shell {
+      position: relative;
+      min-height: 0;
+      background:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.08) 75%),
+        #2f2925;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-size: 24px 24px;
+    }
+
+    .canvas-shell.is-empty {
+      min-height: 320px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: pan-y;
+    }
+
+    #canvas.is-clickable {
+      cursor: crosshair;
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--muted);
+      text-align: center;
+      pointer-events: auto;
+    }
+
+    .empty-state.is-hidden {
+      display: none;
+    }
+
+    .workspace canvas {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+
+    .result-panel {
+      margin-top: 16px;
+      padding: 18px;
+    }
+
+    .message {
+      display: grid;
+      gap: 10px;
+    }
+
+    .message h2 {
+      margin-bottom: 0;
+      font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.8rem);
+      line-height: 1.12;
+    }
+
+    .message p {
+      margin-bottom: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .message[data-tone="error"] h2 {
+      color: #ffd4d4;
+    }
+
+    .message[data-tone="warning"] h2 {
+      color: #ffe6a8;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 0;
+    }
+
+    .result-item {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff7ed;
+    }
+
+    .result-item dt {
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .result-item dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-weight: 750;
+    }
+
+    .primary-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      width: fit-content;
+      max-width: 100%;
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      background: var(--accent-strong);
+      color: white;
+      font-weight: 800;
+    }
+
+    .primary-link:hover {
+      background: #8f3f2a;
+      text-decoration: none;
+    }
+
+    .wiki {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .wiki strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 900ms linear infinite;
+      vertical-align: -2px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .step-card {
+      padding: 18px;
+    }
+
+    .step-kicker {
+      display: inline-flex;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .step-card h2 {
+      margin-bottom: 6px;
+      font-size: clamp(1.1rem, 1rem + 0.6vw, 1.45rem);
+    }
+
+    .step-card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .work-card .canvas-shell {
+      display: block;
+    }
+
+    .work-card .canvas-shell.is-empty {
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+    }
+
+    .work-card canvas {
+      object-fit: fill;
+    }
+
+    .upload-empty {
+      display: grid;
+      gap: 12px;
+      width: min(360px, 100%);
+      pointer-events: auto;
+    }
+
+    .upload-empty .hint {
+      margin: 0;
+      color: #e9ded0;
+    }
+
+    .corner-help {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .corner-help[hidden] {
+      display: none;
+    }
+
+    .corner-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff7ed;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .corner-dot.is-done {
+      border-color: rgba(71, 99, 72, 0.45);
+      color: var(--olive);
+    }
+
+    .action-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 0.55fr);
+      gap: 12px;
+      align-items: stretch;
+      padding: 16px;
+    }
+
+    .action-panel .actions {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-content: start;
+    }
+
+    .secondary-button {
+      background: #fffaf2;
+    }
+
+    .danger-button {
+      border-color: rgba(179, 58, 48, 0.28);
+      color: var(--danger);
+    }
+
+    .message[data-tone="success"] h2 {
+      color: var(--olive);
+    }
+
+    .message[data-tone="error"] h2 {
+      color: var(--danger);
+    }
+
+    .message[data-tone="warning"] h2 {
+      color: var(--warn);
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .app-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .control-panel {
+        position: static;
+      }
+
+      .views {
+        grid-template-columns: 1fr;
+      }
+
+      .action-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-header {
+        padding-top: 16px;
+      }
+
+      .subtitle {
+        font-size: 0.95rem;
+      }
+
+      .control-group,
+      .panel-header,
+      .result-panel {
+        padding: 14px;
+      }
+
+      .canvas-shell {
+        min-height: 240px;
+      }
+
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .engine-pill {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .setup-grid,
+      .action-panel .actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* UX mobile, sobre et contextuelle */
+    :root{--bg:#f5f2ec;--surface:#fff;--surface-2:#faf7f2;--line:#e2dbd2;--text:#28231f;--muted:#756d65;--accent:#914832;--accent-strong:#743624;--accent-soft:#f5e4dc;--olive:#55705a;--warn:#a66a17;--danger:#b2473f;--radius:16px;--shadow:0 12px 34px rgba(54,42,32,.09)}
+    body{background:var(--bg)}
+    .app-header{max-width:760px;padding:22px 16px 14px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--accent-soft);font-size:1.35rem}.brand-name{margin:0 0 2px;color:var(--accent);font-size:.78rem;font-weight:850;letter-spacing:.06em;text-transform:uppercase}.app-header h1{margin:0;font-size:clamp(1.25rem,5vw,1.75rem)}
+    .app-shell{max-width:760px;gap:14px;padding:0 16px 32px}.control-panel,.canvas-panel,.result-panel{background:var(--surface)}.compact-settings{grid-template-columns:1fr 1fr;box-shadow:none}.compact-settings .control-group{display:grid;gap:7px;padding:14px;border:0}.setting-label,.control-title{margin:0;color:var(--muted);font-size:.78rem;font-weight:750}.field{margin-top:0}.segmented{gap:5px;padding:4px;border-radius:12px;background:var(--surface-2)}.segment{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700}.segment[aria-pressed="true"]{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(54,42,32,.1)}select{min-height:48px;border-radius:11px;background:var(--surface-2)}
+    .panel-header{min-height:68px;padding:15px 16px}.stage-label{margin:0 0 3px;color:var(--accent);font-size:.72rem;font-weight:850;letter-spacing:.05em;text-transform:uppercase}.panel-title{margin:0;font-size:1.08rem}.canvas-shell,.work-card .canvas-shell.is-empty{min-height:360px;background:#2e2a27}.workspace canvas{aspect-ratio:auto;object-fit:contain}.primary-upload{min-height:54px;border:0;border-radius:13px;background:var(--accent);color:#fff;font-weight:850}.primary-upload:hover{background:var(--accent-strong)!important}.upload-empty .hint{color:#d7cdc4}.loading-overlay{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(46,42,39,.8);color:#fff}.loading-overlay[hidden]{display:none}
+    .action-panel{display:block;padding:12px;border-top:1px solid var(--line)}.action-panel .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.action-panel button[hidden]{display:none}.primary-button{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:800}.secondary-button{font-weight:750}.result-panel{margin-top:0;padding:18px;box-shadow:none}.result-panel:empty{display:none}.message[data-tone="warning"]{border-left:4px solid var(--warn);padding-left:14px}.message[data-tone="success"]{border-left:4px solid var(--olive);padding-left:14px}.primary-link{width:100%;border-radius:12px}.aruco-help{display:grid;gap:7px;margin:2px 0;padding-left:22px;color:var(--muted);line-height:1.4}.aruco-help li::marker{color:var(--warn)}
+    @media(max-width:560px){.compact-settings{grid-template-columns:1fr}.canvas-shell,.work-card .canvas-shell.is-empty{min-height:310px}.action-panel .actions{grid-template-columns:1fr}}
+
+    /* Mobile : consigne ou résultat affiché comme panneau inférieur visible. */
+    .result-panel:not(:empty)::before {
+      content: "";
+      display: block;
+      width: 42px;
+      height: 4px;
+      margin: -4px auto 12px;
+      border-radius: 999px;
+      background: var(--line);
+    }
+
+    @media (max-width: 700px) {
+      body.has-output { padding-bottom: min(46vh, 390px); }
+
+      .result-panel:not(:empty) {
+        position: fixed;
+        z-index: 50;
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 10px;
+        max-height: min(44vh, 380px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        margin: 0;
+        padding: 14px 16px 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255,255,255,.98);
+        box-shadow: 0 18px 52px rgba(34,27,22,.24);
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .result-panel:not(:empty) .message h2 { font-size: 1.18rem; }
+      .result-panel:not(:empty) .message p,
+      .result-panel:not(:empty) .aruco-help { font-size: .9rem; }
+      .result-panel:not(:empty) .result-grid { grid-template-columns: 1fr 1fr; }
+      .result-panel:not(:empty) .primary-link { position: sticky; bottom: 0; }
+
+      .app-header { padding-top: 12px; padding-bottom: 10px; }
+      .brand-mark { width: 38px; height: 38px; border-radius: 12px; }
+      .app-header h1 { font-size: 1.18rem; }
+      .compact-settings .control-group { padding: 10px 12px; }
+      .panel-header { min-height: 58px; padding: 11px 14px; }
+      .canvas-shell, .work-card .canvas-shell.is-empty { min-height: 56vh; max-height: 64vh; }
+      .action-panel { padding: 8px; }
+    }
+
+    /* V3 mobile : information visible sous les actions, sans masquer la photo. */
+    @media (max-width: 700px) {
+      body.has-output { padding-bottom: 0 !important; }
+
+      .result-panel:not(:empty) {
+        position: static !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin: 10px 0 0 !important;
+        padding: 13px 14px !important;
+        border-radius: 14px !important;
+        box-shadow: 0 8px 22px rgba(54,42,32,.09) !important;
+      }
+
+      .result-panel:not(:empty)::before { display: none !important; }
+      .result-panel:not(:empty) .message { gap: 6px; }
+      .result-panel:not(:empty) .message h2 { font-size: 1.05rem; }
+      .result-panel:not(:empty) .message p,
+      .result-panel:not(:empty) .aruco-help { font-size: .86rem; line-height: 1.3; }
+      .result-panel:not(:empty) .aruco-help { gap: 4px; margin: 0; }
+      .result-panel:not(:empty) .primary-link { position: static !important; margin-top: 10px; }
+
+      /* La photo reste l'élément central de l'écran. */
+      .canvas-shell, .work-card .canvas-shell.is-empty {
+        min-height: 48vh;
+        max-height: 58vh;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">🎯</span><div><p class="brand-name">Géo Fléchette</p><h1>Un lancer, une destination</h1></div></div></header>
+  <main class="app-shell">
+    <section class="control-panel setup-grid compact-settings" aria-label="Choix du jeu">
+      <section class="control-group"><span class="setting-label">Carte</span><div class="segmented" role="group" aria-label="Choix de la carte"><button class="segment" type="button" data-map="france" aria-pressed="true">France</button><button class="segment" type="button" data-map="lyon" aria-pressed="false">Lyon</button></div></section>
+      <section id="optionsPanel" class="control-group" aria-label="Type de destination"></section>
+    </section>
+    <section class="workspace" aria-label="Jeu"><article class="canvas-panel work-card">
+      <div class="panel-header"><div><p id="stageLabel" class="stage-label">Photo</p><h2 id="workTitle" class="panel-title">Photographiez la cible</h2></div><span id="photoMeta" class="meta" hidden>Aucune image</span></div>
+      <div id="canvasShell" class="canvas-shell is-empty"><canvas id="canvas" width="960" height="960" aria-label="Photo de la cible"></canvas><div id="photoEmpty" class="empty-state"><div class="upload-empty"><label class="upload-button primary-upload" for="fileInput"><span>📷</span><span>Prendre une photo</span><input id="fileInput" type="file" accept="image/*,.heic,.heif" capture="environment" /></label><p id="fileMeta" class="hint">Cadrez toute la cible avec les 4 repères visibles.</p></div></div><div id="loadingOverlay" class="loading-overlay" hidden><span class="spinner"></span><strong>Analyse de la photo…</strong></div></div>
+      <div id="cornerHelp" class="corner-help" hidden aria-label="Coins de la cible"></div>
+      <section class="action-panel"><div class="actions"><button id="manualFrameBtn" class="secondary-button" type="button" disabled>Placer les coins</button><button id="retryBtn" class="secondary-button" type="button" disabled>Reprendre l’impact</button><button id="retakePhotoBtn" class="primary-button" type="button">Reprendre la photo</button><button id="resetBtn" class="secondary-button" type="button" disabled>Nouvelle partie</button></div></section>
+    </article></section>
+    <section id="output" class="result-panel" aria-live="polite"></section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const CONFIG = {
+        imageMaxSide: 1800,
+        detectionMaxSide: 1150,
+        requestTimeoutMs: 6500,
+        cvUrl: "https://docs.opencv.org/4.x/opencv.js",
+        heicUrl: "https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js",
+        dbFiles: {
+          france: "bdd_villes.csv",
+          lyon: "bdd_lyon.csv"
+        },
+        zones: {
+          france: {
+            latMin: 41,
+            latMax: 51.3,
+            lonMin: -5.3,
+            lonMax: 9.48
+          },
+          lyon: {
+            latMin: 45.70,
+            latMax: 45.83,
+            lonMin: 4.75,
+            lonMax: 4.92
+          }
+        }
+      };
+
+      const els = {
+        canvas: document.getElementById("canvas"),
+        canvasShell: document.getElementById("canvasShell"),
+        fileInput: document.getElementById("fileInput"),
+        fileMeta: document.getElementById("fileMeta"),
+        photoMeta: document.getElementById("photoMeta"),
+        photoEmpty: document.getElementById("photoEmpty"),
+        //stepTitle: document.getElementById("stepTitle"),
+        //stepText: document.getElementById("stepText"),
+        workTitle: document.getElementById("workTitle"),
+        cornerHelp: document.getElementById("cornerHelp"),
+        manualFrameBtn: document.getElementById("manualFrameBtn"),
+        retryBtn: document.getElementById("retryBtn"),
+        retakePhotoBtn: document.getElementById("retakePhotoBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        output: document.getElementById("output"),
+        optionsPanel: document.getElementById("optionsPanel"),
+        loadingOverlay: document.getElementById("loadingOverlay"),
+        stageLabel: document.getElementById("stageLabel"),
+        //statusBox: document.getElementById("statusBox"),
+        //statusTitle: document.getElementById("statusTitle"),
+        //statusText: document.getElementById("statusText"),
+        //engineState: document.getElementById("engineState"),
+        mapButtons: Array.from(document.querySelectorAll("[data-map]"))
+      };
+
+      const ctx = els.canvas.getContext("2d", { alpha: false });
+      const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+      const CORNER_LABELS = ["Haut gauche", "Haut droit", "Bas droit", "Bas gauche"];
+      const ARUCO_FRAME_ROLES = [
+        { id: 0, role: "topLeft" },
+        { id: 10, role: "topRight" },
+        { id: 20, role: "bottomRight" },
+        { id: 30, role: "bottomLeft" }
+      ];
+      const ARUCO_MARKER_PATTERNS = new Map([
+        [0, [
+          [0, 0, 0, 0, 0, 0],
+          [0, 1, 0, 1, 1, 0],
+          [0, 0, 1, 0, 1, 0],
+          [0, 0, 0, 1, 1, 0],
+          [0, 0, 0, 1, 0, 0],
+          [0, 0, 0, 0, 0, 0]
+        ]],
+        [10, [
+          [0, 0, 0, 0, 0, 0],
+          [0, 1, 1, 1, 1, 0],
+          [0, 1, 0, 0, 1, 0],
+          [0, 1, 0, 0, 1, 0],
+          [0, 0, 0, 0, 1, 0],
+          [0, 0, 0, 0, 0, 0]
+        ]],
+        [20, [
+          [0, 0, 0, 0, 0, 0],
+          [0, 1, 0, 0, 0, 0],
+          [0, 0, 1, 1, 0, 0],
+          [0, 1, 0, 0, 0, 0],
+          [0, 1, 0, 1, 1, 0],
+          [0, 0, 0, 0, 0, 0]
+        ]],
+        [30, [
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 1, 0, 0, 0],
+          [0, 0, 1, 0, 0, 0],
+          [0, 0, 0, 0, 1, 0],
+          [0, 0, 1, 0, 1, 0],
+          [0, 0, 0, 0, 0, 0]
+        ]]
+      ]);
+
+      const state = {
+        currentMap: "france",
+        resultMode: "database",
+        lyonMode: "all",
+        stage: "empty",
+        image: null,
+        imageReady: false,
+        imageName: "",
+        clickPoint: null,
+        frameCorners: null,
+        frameConfidence: null,
+        manualCorners: [],
+        targetReady: false,
+        targetCanvas: document.createElement("canvas"),
+        targetSize: { width: 0, height: 0 },
+        pointerIntent: null,
+        busy: false,
+        cvPromise: null,
+        heicPromise: null,
+        runSerial: 0,
+        cityInfoCache: new Map(),
+        db: {
+          france: { status: "idle", rows: [], error: "" },
+          lyon: { status: "idle", rows: [], error: "" }
+        }
+      };
+
+      init();
+
+      function init() {
+        clearCanvas(ctx, els.canvas);
+        renderOptions();
+        showMessage("info", "Prêt à jouer", "Prenez une photo de la cible.");
+        //setStep("Choisir une photo", "Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre les quatre coins à la main.");
+        bindEvents();
+        syncControls();
+        loadDatabase("france").catch(() => { });
+        warmOpenCv();
+      }
+
+      function bindEvents() {
+        els.fileInput.addEventListener("change", handleFileChange);
+        els.canvas.addEventListener("pointerdown", handleCanvasPointerDown);
+        els.canvas.addEventListener("pointermove", handleCanvasPointerMove);
+        els.canvas.addEventListener("pointerup", handleCanvasPointerUp);
+        els.canvas.addEventListener("pointercancel", clearPointerIntent);
+        els.manualFrameBtn.addEventListener("click", () => startManualCorners("Reprendre les coins", "Touchez les quatre coins du cadre sur la photo originale."));
+        els.retryBtn.addEventListener("click", retryImpact);
+        els.retakePhotoBtn.addEventListener("click", () => els.fileInput.click());
+        els.resetBtn.addEventListener("click", resetGame);
+
+        for (const button of els.mapButtons) {
+          button.addEventListener("click", () => setMap(button.dataset.map));
+        }
+
+        window.addEventListener("beforeunload", () => {
+          disposeImage();
+        });
+      }
+
+      function syncControls() {
+        const canUseImage = state.imageReady && !state.busy;
+        const canSelectOnCanvas = canUseImage && (state.stage === "manualCorners" || state.targetReady);
+        els.manualFrameBtn.disabled = !canUseImage;
+        els.retryBtn.disabled = !state.targetReady || state.busy;
+        els.resetBtn.disabled = !state.imageReady && !state.clickPoint && !state.targetReady;
+        els.fileInput.disabled = state.busy;
+        els.canvas.classList.toggle("is-clickable", canSelectOnCanvas);
+        els.manualFrameBtn.hidden = state.stage !== "detectionFailed";
+        els.retryBtn.hidden = state.stage !== "result";
+        els.retakePhotoBtn.hidden = !["detectionFailed","impact","result","manualCorners"].includes(state.stage);
+        els.resetBtn.hidden = !["detectionFailed", "result"].includes(state.stage);
+        if (els.loadingOverlay) els.loadingOverlay.hidden = !(state.busy || state.stage === "detecting");
+        if (els.stageLabel) {
+          const labels={empty:"Photo",detecting:"Analyse",detectionFailed:"Photo à reprendre",manualCorners:"Cadrage manuel",impact:"Impact",result:"Destination"};
+          els.stageLabel.textContent=labels[state.stage]||"Géo Fléchette";
+        }
+        for (const button of els.mapButtons) { const current=button.dataset.map===state.currentMap; button.setAttribute("aria-pressed",String(current)); button.disabled=state.busy; }
+      }
+
+      /*function setStep(title, text) {
+        els.stepTitle.textContent = title;
+        els.stepText.textContent = text;
+      }
+
+      function setStatus(title, text, tone = "info") {
+        els.statusTitle.textContent = title;
+        els.statusText.textContent = text;
+        els.statusBox.dataset.tone = tone;
+      }
+
+      function setEngineState(text, mode = "idle") {
+        els.engineState.textContent = text;
+        els.engineState.classList.toggle("is-ready", mode === "ready");
+        els.engineState.classList.toggle("is-error", mode === "error");
+      }*/
+
+      function setBusy(isBusy, title = "", text = "") {
+        state.busy = isBusy;
+        if (title) {
+          //setStatus(title, text, isBusy ? "warning" : "info");
+        }
+        syncControls();
+      }
+
+      function setMap(map) {
+        if (!CONFIG.zones[map] || map === state.currentMap) return;
+
+        state.currentMap = map;
+        state.runSerial += 1;
+        renderOptions();
+        //setStatus("Carte modifiée", map === "france" ? "Mode France actif." : "Mode Lyon actif.", "info");
+        loadDatabase(map).catch(() => { });
+
+        if (state.targetReady) {
+          state.clickPoint = null;
+          drawTarget();
+          showMessage("info", "Nouvelle carte active", "Touchez l’impact sur la cible recadrée pour relancer l’analyse.");
+          //setStep("Toucher l’impact", "La cible est recadrée. Touchez le centre de l’impact sur la carte affichée.");
+        } else if (state.imageReady) {
+          drawOriginalPhoto();
+          showMessage("info", "Nouvelle carte active", "Terminez le cadrage de la photo avant de choisir l’impact.");
+        }
+
+        syncControls();
+      }
+
+      function renderOptions() {
+        const panel = els.optionsPanel;
+        panel.replaceChildren();
+
+        const title = document.createElement("h2");
+        title.className = "control-title";
+        title.textContent = state.currentMap === "france" ? "Type de résultat France" : "Type de résultat Lyon";
+        panel.append(title);
+
+        if (state.currentMap === "france") {
+          const field = document.createElement("div");
+          field.className = "field";
+
+          const select = document.createElement("select");
+          select.id = "resultMode";
+          select.append(
+            option("database", "Ville à découvrir"),
+            option("real", "Ville touchée")
+          );
+          select.value = state.resultMode;
+          select.addEventListener("change", () => {
+            state.resultMode = select.value;
+            if (state.targetReady && state.clickPoint) runAnalysis();
+          });
+          field.append(select);
+          panel.append(field);
+        } else {
+          const field = document.createElement("div");
+          field.className = "field";
+
+          const select = document.createElement("select");
+          select.id = "lyonMode";
+          select.append(
+            option("all", "Tout"),
+            option("bar", "Bars"),
+            option("restaurant", "Restaurants"),
+            option("activite", "Activités")
+          );
+          select.value = state.lyonMode;
+          select.addEventListener("change", () => {
+            state.lyonMode = select.value;
+            if (state.targetReady && state.clickPoint) runAnalysis();
+          });
+          field.append(select);
+          panel.append(field);
+        }
+
+        /*const dbNote = document.createElement("p");
+        dbNote.className = "small-note";
+        dbNote.textContent = databaseLabel(state.currentMap);
+        panel.append(dbNote);*/
+      }
+
+      function createField(labelText) {
+        const field = document.createElement("div");
+        field.className = "field";
+        const label = document.createElement("label");
+        label.textContent = labelText;
+        field.append(label);
+        return field;
+      }
+
+      function option(value, label) {
+        const item = document.createElement("option");
+        item.value = value;
+        item.textContent = label;
+        return item;
+      }
+
+      function databaseLabel(map) {
+        const db = state.db[map];
+        const file = CONFIG.dbFiles[map];
+        if (db.status === "loaded") return `${db.rows.length} entrées chargées depuis ${file}.`;
+        if (db.status === "loading") return `Chargement de ${file}...`;
+        if (db.status === "error") return `${file} indisponible : ${db.error}`;
+        return `${file} sera chargé automatiquement.`;
+      }
+
+      async function handleFileChange(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        if (!isSupportedImage(file)) {
+          showMessage("error", "Format non reconnu", "Utilisez une image JPEG, PNG, WebP, HEIC ou HEIF.");
+          return;
+        }
+
+        els.output.replaceChildren();
+        syncOutputVisibility();
+        setBusy(true, "Lecture de la photo", "Préparation de l’image...");
+        //setStep("Préparer la photo", "L’image est lue puis le cadre de la cible est recherché automatiquement.");
+        showMessage("info", "Photo en cours de lecture", "L’image est redimensionnée pour accélérer l’analyse sans perdre les contours utiles.");
+        clearWorkspaceState();
+        state.clickPoint = null;
+
+        try {
+          const serial = state.runSerial + 1;
+          state.runSerial = serial;
+          disposeImage();
+          const imageBlob = await maybeConvertHeic(file);
+          const image = await decodeImage(imageBlob);
+          state.image = image;
+          state.imageReady = true;
+          state.imageName = file.name || "photo";
+          state.stage = "detecting";
+          syncControls();
+          drawOriginalPhoto();
+          els.photoEmpty.classList.add("is-hidden");
+          setCanvasShellEmpty(false);
+          els.fileMeta.textContent = `${state.imageName} - ${Math.round(file.size / 1024)} Ko`;
+          els.photoMeta.textContent = `${els.canvas.width} x ${els.canvas.height}px`;
+          //setStatus("Cadre en recherche", "La cible est analysée avant recadrage.", "warning");
+
+          await detectAndPrepareTarget(serial);
+        } catch (error) {
+          console.error(error);
+          disposeImage();
+          state.imageReady = false;
+          state.stage = "empty";
+          clearCanvas(ctx, els.canvas);
+          els.photoEmpty.classList.remove("is-hidden");
+          setCanvasShellEmpty(true);
+          showMessage("error", "Image illisible", userImageError(error));
+          //setStatus("Image illisible", "Essayez une autre photo ou exportez-la en JPEG.", "error");
+          //setStep("Choisir une photo", "Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre les quatre coins à la main.");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      function isSupportedImage(file) {
+        const name = (file.name || "").toLowerCase();
+        return file.type.startsWith("image/") || /\.(heic|heif|jpe?g|png|webp)$/i.test(name);
+      }
+
+      function userImageError(error) {
+        if (String(error && error.message).toLowerCase().includes("heic")) {
+          return "La conversion HEIC a échoué. Exportez la photo en JPEG depuis le téléphone, puis réessayez.";
+        }
+        return "Le navigateur n’a pas réussi à lire cette image. Essayez une photo JPEG ou PNG moins lourde.";
+      }
+
+      async function maybeConvertHeic(file) {
+        const name = (file.name || "").toLowerCase();
+        const isHeic =
+          file.type === "image/heic" ||
+          file.type === "image/heif" ||
+          name.endsWith(".heic") ||
+          name.endsWith(".heif") ||
+          await hasHeicSignature(file);
+        if (!isHeic) return file;
+
+        //setStatus("Conversion HEIC", "Conversion en JPEG avant analyse...", "warning");
+        await ensureHeicConverter();
+        const converted = await window.heic2any({
+          blob: file,
+          toType: "image/jpeg",
+          quality: 0.88
+        });
+        return Array.isArray(converted) ? converted[0] : converted;
+      }
+
+      async function hasHeicSignature(file) {
+        try {
+          const header = await file.slice(4, 32).text();
+          return /^ftyp(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|msf1|heif)/i.test(header);
+        } catch {
+          return false;
+        }
+      }
+
+      function decodeImage(blob) {
+        if ("createImageBitmap" in window) {
+          return createImageBitmap(blob, { imageOrientation: "from-image" });
+        }
+
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(blob);
+          const image = new Image();
+          image.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(image);
+          };
+          image.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("Image decode failed"));
+          };
+          image.decoding = "async";
+          image.src = url;
+        });
+      }
+
+      function disposeImage() {
+        if (state.image && typeof state.image.close === "function") {
+          state.image.close();
+        }
+        state.image = null;
+      }
+
+      function photoCanvasSize() {
+        if (!state.image) return { width: 960, height: 960 };
+        const scale = Math.min(1, CONFIG.imageMaxSide / Math.max(state.image.width, state.image.height));
+        return {
+          width: Math.max(1, Math.round(state.image.width * scale)),
+          height: Math.max(1, Math.round(state.image.height * scale))
+        };
+      }
+
+      function buildPhotoCanvas() {
+        const size = photoCanvasSize();
+        const sourceCanvas = document.createElement("canvas");
+        sourceCanvas.width = size.width;
+        sourceCanvas.height = size.height;
+        const sourceCtx = sourceCanvas.getContext("2d", { alpha: false });
+        sourceCtx.imageSmoothingEnabled = true;
+        sourceCtx.imageSmoothingQuality = "high";
+        sourceCtx.drawImage(state.image, 0, 0, sourceCanvas.width, sourceCanvas.height);
+        return sourceCanvas;
+      }
+
+      function drawOriginalPhoto() {
+        if (!state.image) return;
+
+        const sourceCanvas = buildPhotoCanvas();
+        els.canvas.width = sourceCanvas.width;
+        els.canvas.height = sourceCanvas.height;
+        setCanvasShellEmpty(false);
+        ctx.drawImage(sourceCanvas, 0, 0);
+        els.workTitle.textContent = state.stage === "manualCorners" ? "Photo originale" : "Photo chargée";
+        els.photoMeta.textContent = `${els.canvas.width} x ${els.canvas.height}px`;
+
+        if (state.frameCorners && state.stage !== "manualCorners") {
+          drawFrameOutline(ctx, state.frameCorners, "rgba(71, 99, 72, 0.92)");
+        }
+
+        if (state.stage === "manualCorners") {
+          drawManualCorners();
+        }
+      }
+
+      function drawTarget() {
+        if (!state.targetReady || !state.targetCanvas.width || !state.targetCanvas.height) return;
+
+        els.canvas.width = state.targetCanvas.width;
+        els.canvas.height = state.targetCanvas.height;
+        setCanvasShellEmpty(false);
+        ctx.drawImage(state.targetCanvas, 0, 0);
+        els.workTitle.textContent = "Touchez l’impact";
+        els.photoMeta.textContent = `${els.canvas.width} x ${els.canvas.height}px`;
+
+        if (state.clickPoint) {
+          drawImpact(ctx, state.clickPoint.x, state.clickPoint.y, Math.min(els.canvas.width, els.canvas.height));
+        }
+      }
+
+      function clearCanvas(context, canvas) {
+        context.fillStyle = "#2f2925";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function setCanvasShellEmpty(isEmpty) {
+        els.canvasShell.classList.toggle("is-empty", isEmpty);
+      }
+
+      function clearWorkspaceState() {
+        state.frameCorners = null;
+        state.frameConfidence = null;
+        state.manualCorners = [];
+        state.targetReady = false;
+        state.targetSize = { width: 0, height: 0 };
+        state.targetCanvas.width = 0;
+        state.targetCanvas.height = 0;
+        state.stage = state.imageReady ? "detecting" : "empty";
+        renderCornerHelp();
+      }
+
+
+      /* --------------
+        Detcet simple
+      -----------------*/
+      async function detectAndPrepareTarget(serial) {
+        let src=null;
+        try {
+          await ensureOpenCv();
+          if(serial!==state.runSerial)return;
+          src=cv.imread(buildPhotoCanvas());
+          const detection=detectArucoFrameCorners(src);
+          // detectFrameCorners(src) est volontairement désactivée.
+          if(!detection||!detection.corners){
+            state.stage="detectionFailed"; state.targetReady=false; state.clickPoint=null; state.frameCorners=null; state.frameConfidence=null;
+            drawOriginalPhoto(); els.workTitle.textContent="Reprenez la photo"; showArucoDetectionHelp(); syncControls(); return;
+          }
+          applyFrameCorners(detection.corners,detection);
+          showMessage("info","Cible prête","Touchez le centre de l’impact sur la carte.");
+        } catch(error){
+          console.error("Erreur de détection ArUco",error);
+          state.stage="detectionFailed"; state.targetReady=false; state.clickPoint=null; state.frameCorners=null;
+          if(state.imageReady)drawOriginalPhoto(); els.workTitle.textContent="Reprenez la photo"; showArucoDetectionHelp(); syncControls();
+        } finally { deleteMat(src); }
+      }
+
+      function showArucoDetectionHelp(){
+        const root=messageRoot("warning");
+        const title=document.createElement("h2"); title.textContent="Les 4 repères ne sont pas tous visibles";
+        const body=document.createElement("p"); body.textContent="Reprenez la photo en vérifiant ces trois points :";
+        const list=document.createElement("ul"); list.className="aruco-help";
+        ["Les 4 repères sont entièrement visibles.","La cible remplit bien la photo et reste nette.","La fléchette et son ombre ne masquent aucun coin."].forEach(text=>{const li=document.createElement("li");li.textContent=text;list.append(li)});
+        const end=document.createElement("p"); end.textContent="Sinon, utilisez « Placer les coins ».";
+        root.append(title, body, list, end);
+        els.output.replaceChildren(root);
+        syncOutputVisibility();
+        syncOutputVisibility();
+      }
+
+      function applyFrameCorners(corners, detection = null) {
+        const ordered = orderCorners(corners);
+        state.frameCorners = ordered;
+        state.frameConfidence = detection ? detection.confidence : 1;
+        state.manualCorners = [];
+        state.clickPoint = null;
+        warpTargetFromCorners(ordered);
+        state.stage = "impact";
+        drawTarget();
+        renderCornerHelp();
+        //setStep("Toucher l’impact", "La cible est recadrée. Touchez le centre de l’impact sur la carte affichée.");
+        syncControls();
+      }
+
+      function warpTargetFromCorners(corners) {
+        let src = null;
+        let srcPts = null;
+        let dstPts = null;
+        let homography = null;
+        let warped = null;
+
+        try {
+          const sourceCanvas = buildPhotoCanvas();
+          src = cv.imread(sourceCanvas);
+          const size = targetDimensions(corners);
+          state.targetSize = size;
+          state.targetCanvas.width = size.width;
+          state.targetCanvas.height = size.height;
+
+          srcPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
+            corners[0].x, corners[0].y,
+            corners[1].x, corners[1].y,
+            corners[2].x, corners[2].y,
+            corners[3].x, corners[3].y
+          ]);
+          dstPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
+            0, 0,
+            size.width, 0,
+            size.width, size.height,
+            0, size.height
+          ]);
+
+          homography = cv.getPerspectiveTransform(srcPts, dstPts);
+          warped = new cv.Mat();
+          cv.warpPerspective(src, warped, homography, new cv.Size(size.width, size.height), cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar());
+          cv.imshow(state.targetCanvas, warped);
+          state.targetReady = true;
+        } finally {
+          deleteMat(src);
+          deleteMat(srcPts);
+          deleteMat(dstPts);
+          deleteMat(homography);
+          deleteMat(warped);
+        }
+      }
+
+      function targetDimensions(corners) {
+        const top = distance(corners[0], corners[1]);
+        const right = distance(corners[1], corners[2]);
+        const bottom = distance(corners[2], corners[3]);
+        const left = distance(corners[3], corners[0]);
+        let width = Math.max(top, bottom);
+        let height = Math.max(left, right);
+        const maxSide = 1400;
+        const scale = Math.min(1, maxSide / Math.max(width, height));
+        width = clamp(Math.round(width * scale), 240, maxSide);
+        height = clamp(Math.round(height * scale), 240, maxSide);
+        return { width, height };
+      }
+
+      function startManualCorners(title = "Reprendre les coins", text = "Touchez les quatre coins du cadre sur la photo originale.", force = false) {
+        if (!state.imageReady || (state.busy && !force)) return;
+        state.runSerial += 1;
+        state.stage = "manualCorners";
+        state.targetReady = false;
+        state.clickPoint = null;
+        state.manualCorners = [];
+        state.targetCanvas.width = 0;
+        state.targetCanvas.height = 0;
+        drawOriginalPhoto();
+        renderCornerHelp();
+        //setStep(title, text);
+        showMessage("info", "Sélection manuelle du cadre", "Touchez manuellement les quatre coins de la cible sur votre photo.");
+        //setStatus("Sélection manuelle", "Touchez les quatre coins du cadre.", "info");
+        syncControls();
+      }
+
+      function handleCanvasPointerDown(event) {
+        if (!isCanvasInteractive()) return;
+        state.pointerIntent = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          time: performance.now(),
+          canceled: false
+        };
+      }
+
+      function handleCanvasPointerMove(event) {
+        const intent = state.pointerIntent;
+        if (!intent || intent.id !== event.pointerId) return;
+        if (Math.hypot(event.clientX - intent.x, event.clientY - intent.y) > 10) {
+          intent.canceled = true;
+        }
+      }
+
+      function handleCanvasPointerUp(event) {
+        const intent = state.pointerIntent;
+        state.pointerIntent = null;
+        if (!intent || intent.id !== event.pointerId || intent.canceled) return;
+
+        const moved = Math.hypot(event.clientX - intent.x, event.clientY - intent.y);
+        const elapsed = performance.now() - intent.time;
+        if (moved > 10 || elapsed > 1200 || !isCanvasInteractive()) return;
+
+        const point = canvasPointFromEvent(event);
+        if (!point) return;
+
+        if (state.stage === "manualCorners") {
+          addManualCorner(point);
+        } else if (state.targetReady) {
+          selectImpact(point);
+        }
+      }
+
+      function clearPointerIntent() {
+        state.pointerIntent = null;
+      }
+
+      function isCanvasInteractive() {
+        return state.imageReady && !state.busy && (state.stage === "manualCorners" || state.targetReady);
+      }
+
+      function canvasPointFromEvent(event) {
+        const rect = els.canvas.getBoundingClientRect();
+        const x = (event.clientX - rect.left) * (els.canvas.width / rect.width);
+        const y = (event.clientY - rect.top) * (els.canvas.height / rect.height);
+        if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > els.canvas.width || y > els.canvas.height) {
+          return null;
+        }
+        return { x, y };
+      }
+
+      function addManualCorner(point) {
+        state.manualCorners.push(point);
+        drawOriginalPhoto();
+        renderCornerHelp();
+
+        if (state.manualCorners.length < 4) {
+          const next = CORNER_LABELS[state.manualCorners.length] || "coin suivant";
+          //setStep("Placer les coins", `Coin enregistré. Touchez maintenant : ${next}.`);
+          //setStatus("Coins du cadre", `${state.manualCorners.length}/4 coins sélectionnés.`, "info");
+          return;
+        }
+
+        const corners = orderCorners(state.manualCorners.slice(0, 4));
+        try {
+          applyFrameCorners(corners, { confidence: 1, label: "manuel" });
+          showMessage("info", "Cible recadrée", "Touchez le centre de l’impact sur la carte affichée.");
+          //setStatus("Cible prête", "Cadre manuel appliqué.", "success");
+        } catch (error) {
+          console.error(error);
+          state.manualCorners = [];
+          drawOriginalPhoto();
+          renderCornerHelp();
+          showMessage("error", "Recadrage impossible", "Le recadrage n’a pas pu être appliqué. Vérifiez le moteur d’analyse, puis reprenez les coins.");
+          //setStatus("Recadrage impossible", "Reprenez les quatre coins du cadre.", "error");
+        }
+      }
+
+      function selectImpact(point) {
+        if (!state.targetReady) return;
+        state.clickPoint = {
+          x: clamp(point.x, 0, state.targetSize.width),
+          y: clamp(point.y, 0, state.targetSize.height)
+        };
+
+
+        state.stage = "result";
+        drawTarget();
+
+        runAnalysis();
+        els.workTitle.textContent = "Résultats";
+
+      }
+
+      function retryImpact() {
+        if (!state.targetReady) return;
+        state.runSerial += 1;
+        state.clickPoint = null;
+        state.stage = "impact";
+        drawTarget();
+        showMessage("info", "Impact à reprendre", "Touchez le centre du nouvel impact sur la cible recadrée.");
+        //setStatus("Impact à reprendre", "Sélectionnez un point sur la cible.", "info");
+        //setStep("Toucher l’impact", "Touchez le centre de l’impact sur la carte affichée.");
+        syncControls();
+      }
+
+      function resetGame() {
+        state.runSerial += 1;
+        state.clickPoint = null;
+        state.imageReady = false;
+        state.imageName = "";
+        state.stage = "empty";
+        disposeImage();
+        clearWorkspaceState();
+        els.fileInput.value = "";
+        els.fileMeta.textContent = "Formats acceptés : JPEG, PNG, WebP, HEIC.";
+        els.photoMeta.textContent = "Aucune image";
+        els.workTitle.textContent = "Charger la cible";
+        clearCanvas(ctx, els.canvas);
+        els.photoEmpty.classList.remove("is-hidden");
+        setCanvasShellEmpty(true);
+        els.output.replaceChildren();
+        syncOutputVisibility();
+        //setStatus("Prêt", "Chargez une photo pour commencer.", "info");
+        //setStep("Choisir une photo", "Ajoutez une photo complète de la cible. Si le cadre n’est pas assez net, vous pourrez reprendre les quatre coins à la main.");
+        syncControls();
+      }
+
+      async function runAnalysis() {
+        const serial = state.runSerial + 1;
+        state.runSerial = serial;
+
+        if (!state.targetReady || !state.clickPoint) return;
+
+        setBusy(true, "Résultat en cours", "Recherche de la destination...");
+
+        try {
+          const x = clamp(state.clickPoint.x, 0, state.targetSize.width);
+          const y = clamp(state.clickPoint.y, 0, state.targetSize.height);
+          drawTarget();
+
+          const coordinates = pointToCoordinates(x, y, state.targetSize.width, state.targetSize.height, state.currentMap);
+          await renderDestination(coordinates, x, y, state.targetSize, serial);
+          //setStep("Résultat", "La destination est affichée. Vous pouvez reprendre l’impact ou lancer une nouvelle partie.");
+          //setStatus("Analyse terminée", "Résultat calculé.", "success");
+        } catch (error) {
+          console.error(error);
+          drawTarget();
+          showMessage("error", error.title || "Analyse impossible", error.userMessage || "Une erreur inattendue a empêché l’analyse. Réessayez avec l’impact ou les coins.");
+          //(error.title || "Analyse impossible", error.userMessage || "Réessayez avec l’impact ou les coins.", "error");
+        } finally {
+          if (serial === state.runSerial) setBusy(false);
+        }
+      }
+
+      function renderCornerHelp() {
+        els.cornerHelp.replaceChildren();
+        if (state.stage !== "manualCorners") {
+          els.cornerHelp.hidden = true;
+          return;
+        }
+
+        els.cornerHelp.hidden = false;
+        for (let i = 0; i < CORNER_LABELS.length; i += 1) {
+          const item = document.createElement("span");
+          item.className = "corner-dot";
+          item.classList.toggle("is-done", i < state.manualCorners.length);
+          item.textContent = `${i + 1}. ${CORNER_LABELS[i]}`;
+          els.cornerHelp.append(item);
+        }
+      }
+
+      function drawManualCorners() {
+        for (let i = 0; i < state.manualCorners.length; i += 1) {
+          const point = state.manualCorners[i];
+          const radius = clamp(Math.min(els.canvas.width, els.canvas.height) * 0.018, 9, 18);
+          ctx.save();
+          ctx.fillStyle = "#8f3f2a";
+          ctx.strokeStyle = "#fffaf2";
+          ctx.lineWidth = Math.max(3, radius * 0.32);
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#fffaf2";
+          ctx.font = `800 ${Math.max(12, radius * 1.05)}px Inter, Arial, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(String(i + 1), point.x, point.y + 0.5);
+          ctx.restore();
+        }
+
+        if (state.manualCorners.length >= 2) {
+          drawFrameOutline(ctx, state.manualCorners, "rgba(143, 63, 42, 0.88)", state.manualCorners.length === 4);
+        }
+      }
+
+      function drawFrameOutline(context, points, color, closePath = true) {
+        if (!points || points.length < 2) return;
+        const minSize = Math.min(els.canvas.width, els.canvas.height);
+        context.save();
+        context.strokeStyle = color;
+        context.lineWidth = clamp(minSize * 0.006, 3, 10);
+        context.setLineDash([clamp(minSize * 0.018, 12, 28), clamp(minSize * 0.012, 8, 20)]);
+        context.beginPath();
+        context.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i += 1) {
+          context.lineTo(points[i].x, points[i].y);
+        }
+        if (closePath && points.length >= 4) context.closePath();
+        context.stroke();
+        context.restore();
+      }
+
+      async function renderDestination(coordinates, x, y, size, serial) {
+        if (state.currentMap === "lyon") {
+          await renderLyonDestination(coordinates, x, y, size);
+          return;
+        }
+
+        if (state.resultMode === "database") {
+          await renderFranceDatabaseDestination(coordinates, x, y, size);
+          return;
+        }
+
+        await renderFranceRealDestination(coordinates, x, y, size, serial);
+      }
+
+      async function renderFranceDatabaseDestination(coordinates, x, y, size) {
+        const rows = await getDatabase("france");
+        const nearest = findNearest(coordinates.lat, coordinates.lon, rows);
+        if (!nearest) {
+          throw friendlyError(
+            "Base locale vide",
+            "Aucune ville valide n’a été trouvée dans bdd_villes.csv. Vérifiez les colonnes nom, lat et lon."
+          );
+        }
+
+        const name = nearest.place.nom || nearest.place.name || "Ville inconnue";
+        drawLabel(ctx, name, x, y, size);
+        renderFranceResult({
+          title: name,
+          coordinates,
+          nearest,
+          mapsUrl: googleMapsUrl(`${coordinates.lat},${coordinates.lon}`),
+          //note: "Résultat calculé avec la base locale, sans géocodage réseau."
+        });
+      }
+
+      async function renderFranceRealDestination(coordinates, x, y, size, serial) {
+        showMessage("info", "Géocodage en cours", "Recherche de la ville réelle touchée...");
+        const place = await reverseGeocode(coordinates.lat, coordinates.lon);
+        const city = place.city || "Lieu inconnu";
+        drawLabel(ctx, city, x, y, size);
+        renderFranceResult({
+          title: city,
+          coordinates,
+          region: place.region,
+          department: place.department,
+          mapsUrl: googleMapsUrl(`${coordinates.lat},${coordinates.lon}`),
+          note: place.warning || ""
+        });
+
+        enrichCityInfo(city, serial);
+      }
+
+      async function renderLyonDestination(coordinates, x, y, size) {
+        const rows = await getDatabase("lyon");
+        const filtered = state.lyonMode === "all"
+          ? rows
+          : rows.filter((place) => normalizeType(place.type) === state.lyonMode);
+
+        const nearest = findNearest(coordinates.lat, coordinates.lon, filtered);
+        if (!nearest) {
+          throw friendlyError(
+            "Aucun lieu disponible",
+            "Aucun lieu ne correspond à ce filtre dans bdd_lyon.csv. Essayez le filtre Tout."
+          );
+        }
+
+        const name = nearest.place.nom || nearest.place.name || "Lieu inconnu";
+        drawLabel(ctx, name, x, y, size);
+        renderLyonResult(nearest, coordinates);
+      }
+
+      function renderFranceResult(data) {
+        const root = messageRoot("success");
+        const title = document.createElement("h2");
+        title.textContent = data.title;
+        root.append(title);
+
+        if (data.note) {
+          const note = document.createElement("p");
+          note.textContent = data.note;
+          root.append(note);
+        }
+
+        const grid = resultGrid([
+          ["Latitude", data.coordinates.lat.toFixed(6)],
+          ["Longitude", data.coordinates.lon.toFixed(6)],
+          ["Région", data.region || "Non renseignée"],
+          ["Département", data.department || "Non renseigné"]
+        ]);
+
+        if (data.nearest) {
+          grid.append(resultItem("Distance base", `${numberFormat.format(data.nearest.distance)} km`));
+        }
+
+        root.append(grid, primaryLink(data.mapsUrl, "Ouvrir dans Google Maps"));
+        els.output.replaceChildren(root);
+        syncOutputVisibility();
+      }
+
+      function renderLyonResult(nearest, coordinates) {
+        const place = nearest.place;
+        const root = messageRoot("success");
+        const title = document.createElement("h2");
+        title.textContent = place.nom || place.name || "Lieu inconnu";
+        root.append(title);
+
+        const grid = resultGrid([
+          ["Type", place.type || "Non renseigné"],
+          //["Commentaire", place.Commentaire || place.Commentaire || "Non renseignée"],
+          ["Commentaire", place.commentaire || place.commentaire || "Non renseignée"],
+
+          //["Adresse", place.adresse || place.address || "Non renseignée"],
+          //["Distance", `${numberFormat.format(nearest.distance)} km`],
+          //["GPS", `${coordinates.lat.toFixed(6)}, ${coordinates.lon.toFixed(6)}`]
+        ]);
+
+        const maps = safeExternalUrl(place.maps) || googleMapsUrl(place.adresse || place.nom || `${coordinates.lat},${coordinates.lon}`);
+        root.append(grid, primaryLink(maps, "Ouvrir dans Google Maps"));
+        els.output.replaceChildren(root);
+        syncOutputVisibility();
+      }
+
+      function showMessage(tone, titleText, bodyText) {
+        const root = messageRoot(tone);
+        const title = document.createElement("h2");
+        const body = document.createElement("p");
+        title.textContent = titleText;
+        body.textContent = bodyText;
+        root.append(title);
+        if (bodyText) root.append(body);
+        els.output.replaceChildren(root);
+        syncOutputVisibility();
+      }
+
+      function syncOutputVisibility() {
+        document.body.classList.toggle(
+          "has-output",
+          els.output.childElementCount > 0
+        );
+      }
+
+      function messageRoot(tone) {
+        const root = document.createElement("div");
+        root.className = "message";
+        root.dataset.tone = tone;
+        return root;
+      }
+
+      function resultGrid(items) {
+        const grid = document.createElement("dl");
+        grid.className = "result-grid";
+        for (const [label, value] of items) {
+          grid.append(resultItem(label, value));
+        }
+        return grid;
+      }
+
+      function resultItem(label, value) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "result-item";
+        const dt = document.createElement("dt");
+        const dd = document.createElement("dd");
+        dt.textContent = label;
+        dd.textContent = value || "Non renseigné";
+        wrapper.append(dt, dd);
+        return wrapper;
+      }
+
+      function primaryLink(href, label) {
+        const link = document.createElement("a");
+        link.className = "primary-link";
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = label;
+        return link;
+      }
+
+      async function enrichCityInfo(city, serial) {
+        if (!city || city === "Lieu inconnu") return;
+
+        const info = await getCityInfo(city);
+        if (!info || serial !== state.runSerial) return;
+
+        const wiki = document.createElement("div");
+        wiki.className = "wiki";
+        const description = document.createElement("strong");
+        const extract = document.createElement("span");
+        description.textContent = info.description || info.title || city;
+        extract.textContent = info.extract || "";
+        wiki.append(description, extract);
+        els.output.querySelector(".message")?.append(wiki);
+      }
+
+      function pointToCoordinates(x, y, width, height, map) {
+        const zone = CONFIG.zones[map];
+        return {
+          lon: zone.lonMin + (x / width) * (zone.lonMax - zone.lonMin),
+          lat: zone.latMax - (y / height) * (zone.latMax - zone.latMin)
+        };
+      }
+
+      function drawImpact(context, x, y, size) {
+        const radius = clamp(size * 0.052, 22, 80);
+        const lineWidth = clamp(size * 0.008, 4, 14);
+
+        context.save();
+        context.lineWidth = lineWidth;
+        context.strokeStyle = "#ff3b30";
+        context.fillStyle = "#ff3b30";
+
+        context.beginPath();
+        context.arc(x, y, radius, 0, Math.PI * 2);
+        context.stroke();
+
+        context.beginPath();
+        context.arc(x, y, radius * 0.58, 0, Math.PI * 2);
+        context.stroke();
+
+        context.beginPath();
+        context.arc(x, y, Math.max(5, radius * 0.16), 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+      }
+
+      function drawLabel(context, text, x, y, size) {
+        const widthLimit = typeof size === "number" ? size : size.width;
+        const heightLimit = typeof size === "number" ? size : size.height;
+        const baseSize = Math.min(widthLimit, heightLimit);
+        const label = String(text || "Lieu inconnu").trim();
+        const padding = Math.max(12, baseSize * 0.018);
+        const maxWidth = widthLimit - padding * 2;
+        let fontSize = clamp(baseSize * 0.055, 24, 62);
+
+        context.save();
+        do {
+          context.font = `800 ${fontSize}px Inter, Arial, sans-serif`;
+          if (context.measureText(label).width <= maxWidth) break;
+          fontSize -= 2;
+        } while (fontSize > 18);
+
+        const width = Math.min(context.measureText(label).width, maxWidth);
+        let labelX = x + padding;
+        let labelY = y - padding;
+
+        if (labelX + width > widthLimit - padding) labelX = widthLimit - padding - width;
+        if (labelX < padding) labelX = padding;
+        if (labelY < fontSize + padding) labelY = y + fontSize + padding;
+        if (labelY > heightLimit - padding) labelY = heightLimit - padding;
+
+        context.lineJoin = "round";
+        context.strokeStyle = "rgba(0, 0, 0, 0.88)";
+        context.lineWidth = Math.max(4, fontSize * 0.16);
+        context.strokeText(label, labelX, labelY, maxWidth);
+        context.fillStyle = "#ffd166";
+        context.fillText(label, labelX, labelY, maxWidth);
+        context.restore();
+      }
+
+      /*-------------
+        Detect corner
+      --------------*/
+      function detectArucoFrameCorners(src) {
+        const maxSide = Math.max(src.cols, src.rows);
+        const scale = Math.min(1, CONFIG.detectionMaxSide / maxSide);
+        let work = null;
+
+        try {
+          if (scale < 1) {
+            work = new cv.Mat();
+            cv.resize(src, work, new cv.Size(Math.round(src.cols * scale), Math.round(src.rows * scale)), 0, 0, cv.INTER_AREA);
+          } else {
+            work = src.clone();
+          }
+
+          const markers = detectArucoMarkers(work);
+          if (markers.length < 4) return null;
+
+          // Les IDs valident que ce sont les bons marqueurs, mais la géométrie
+          // finale privilégie leur position réelle dans la photo.
+          const byId = bestArucoMarkersById(markers);
+          const byRole = buildArucoFrameFromRoles(byId, work.cols, work.rows);
+          const frame = byRole;
+          if (!frame) return null;
+
+          return {
+            corners: frame.points.map((point) => ({
+              x: point.x / scale,
+              y: point.y / scale
+            })),
+            confidence: frame.confidence,
+            label: frame.label
+          };
+        } catch (error) {
+          console.warn("Détection ArUco échouée", error);
+          return null;
+        } finally {
+          deleteMat(work);
+        }
+      }
+
+      function detectArucoMarkers(src) {
+        const markers = [];
+        let gray = null;
+        let blurred = null;
+        let darkMask = null;
+        let adaptiveMask = null;
+        let otsuMask = null;
+
+        try {
+          gray = new cv.Mat();
+          blurred = new cv.Mat();
+          darkMask = new cv.Mat();
+          adaptiveMask = new cv.Mat();
+          otsuMask = new cv.Mat();
+
+          cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+          cv.GaussianBlur(gray, blurred, new cv.Size(3, 3), 0);
+
+          // Plusieurs masques donnent plus de chances de séparer les marqueurs
+          // d'une cible colorée, de textes noirs ou d'illustrations voisines.
+          cv.threshold(blurred, darkMask, 72, 255, cv.THRESH_BINARY_INV);
+          cv.adaptiveThreshold(blurred, adaptiveMask, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY_INV, 35, 5);
+          cv.threshold(blurred, otsuMask, 0, 255, cv.THRESH_BINARY_INV + cv.THRESH_OTSU);
+
+          // L'ouverture casse les petites connexions avec le fond imprimé.
+          // La fermeture répare ensuite les bords noirs du marqueur.
+          collectArucoMarkersFromMask(src, darkMask, markers, { openSize: 7, closeSize: 3 });
+          collectArucoMarkersFromMask(src, adaptiveMask, markers, { openSize: 5, closeSize: 3 });
+          collectArucoMarkersFromMask(src, otsuMask, markers, { openSize: 5, closeSize: 3 });
+          return dedupeArucoMarkers(markers);
+        } finally {
+          deleteMat(gray);
+          deleteMat(blurred);
+          deleteMat(darkMask);
+          deleteMat(adaptiveMask);
+          deleteMat(otsuMask);
+        }
+      }
+
+      function collectArucoMarkersFromMask(src, mask, markers, options = {}) {
+        let cleaned = null;
+        let openKernel = null;
+        let closeKernel = null;
+        let contours = null;
+        let hierarchy = null;
+
+        try {
+          cleaned = mask.clone();
+          if (options.openSize) {
+            openKernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(options.openSize, options.openSize));
+            cv.morphologyEx(cleaned, cleaned, cv.MORPH_OPEN, openKernel);
+          }
+          if (options.closeSize) {
+            closeKernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(options.closeSize, options.closeSize));
+            cv.morphologyEx(cleaned, cleaned, cv.MORPH_CLOSE, closeKernel);
+          }
+
+          contours = new cv.MatVector();
+          hierarchy = new cv.Mat();
+          cv.findContours(cleaned, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+
+          const imageArea = src.cols * src.rows;
+          for (let i = 0; i < contours.size(); i += 1) {
+            const contour = contours.get(i);
+            let approx = null;
+
+            try {
+              // Un marqueur attendu est un quadrilatère noir assez grand,
+              // mais jamais de la taille du cadre complet de la cible.
+              const area = cv.contourArea(contour);
+              if (area < imageArea * 0.00018 || area > imageArea * 0.13) continue;
+
+              const peri = cv.arcLength(contour, true);
+              approx = new cv.Mat();
+              cv.approxPolyDP(contour, approx, Math.max(3, 0.035 * peri), true);
+              if (approx.rows !== 4) continue;
+
+              const points = orderCorners(pointsFromApprox(approx));
+              if (!isPlausibleArucoQuad(points, src.cols, src.rows)) continue;
+
+              // Chaque quadrilatère plausible est redressé puis comparé aux
+              // quatre motifs 4x4 connus, avec rotation et petite tolérance.
+              const marker = decodeArucoCandidate(src, points, area);
+              if (marker) markers.push(marker);
+            } finally {
+              deleteMat(approx);
+              deleteMat(contour);
+            }
+          }
+        } finally {
+          deleteMat(cleaned);
+          deleteMat(openKernel);
+          deleteMat(closeKernel);
+          deleteMat(contours);
+          deleteMat(hierarchy);
+        }
+      }
+
+      function isPlausibleArucoQuad(points, width, height) {
+        const area = polygonArea(points);
+        const imageArea = width * height;
+        if (area < imageArea * 0.00018 || area > imageArea * 0.13) return false;
+
+        const sides = [
+          distance(points[0], points[1]),
+          distance(points[1], points[2]),
+          distance(points[2], points[3]),
+          distance(points[3], points[0])
+        ];
+        const shortest = Math.min(...sides);
+        const longest = Math.max(...sides);
+        return shortest > Math.min(width, height) * 0.018 && longest / shortest < 3.2;
+      }
+
+      function decodeArucoCandidate(src, points, area) {
+        const markerSize = 90;
+        let srcPts = null;
+        let dstPts = null;
+        let homography = null;
+        let warped = null;
+        let gray = null;
+
+        try {
+          srcPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
+            points[0].x, points[0].y,
+            points[1].x, points[1].y,
+            points[2].x, points[2].y,
+            points[3].x, points[3].y
+          ]);
+          dstPts = cv.matFromArray(4, 1, cv.CV_32FC2, [
+            0, 0,
+            markerSize, 0,
+            markerSize, markerSize,
+            0, markerSize
+          ]);
+
+          homography = cv.getPerspectiveTransform(srcPts, dstPts);
+          warped = new cv.Mat();
+          gray = new cv.Mat();
+          cv.warpPerspective(src, warped, homography, new cv.Size(markerSize, markerSize), cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar());
+          cv.cvtColor(warped, gray, cv.COLOR_RGBA2GRAY);
+
+          // Le marqueur imprimé fait 6x6 cellules : bord noir inclus,
+          // coeur 4x4 utile au centre.
+          const matrix = sampleArucoMatrix(gray, 6);
+          if (!matrix) return null;
+
+          const match = matchArucoPattern(matrix);
+          if (!match) return null;
+
+          // Le contour est normalement le bord externe. La fonction ci-dessous
+          // repère les rares cas où OpenCV a accroché le carré intérieur.
+          const useInnerContourExpansion = looksLikeInnerArucoContour(gray);
+
+          return {
+            id: match.id,
+            rotation: match.rotation,
+            score: match.score,
+            mismatch: match.mismatch,
+            useInnerContourExpansion,
+            area,
+            corners: points,
+            center: centroid(points)
+          };
+        } finally {
+          deleteMat(srcPts);
+          deleteMat(dstPts);
+          deleteMat(homography);
+          deleteMat(warped);
+          deleteMat(gray);
+        }
+      }
+
+      function looksLikeInnerArucoContour(gray) {
+        const w = gray.cols;
+        const h = gray.rows;
+        const band = Math.max(2, Math.round(Math.min(w, h) * 0.06));
+        let edgeSum = 0;
+        let edgeCount = 0;
+
+        for (let y = 0; y < h; y += 1) {
+          for (let x = 0; x < w; x += 1) {
+            if (x < band || x >= w - band || y < band || y >= h - band) {
+              edgeSum += gray.data[y * w + x];
+              edgeCount += 1;
+            }
+          }
+        }
+
+        const edgeMean = edgeCount ? edgeSum / edgeCount : 0;
+        // Un vrai bord externe ArUco doit rester sombre après redressement.
+        // Une moyenne très claire indique que le contour choisi est probablement
+        // à l'intérieur du marqueur.
+        return edgeMean > 150;
+      }
+
+      function sampleArucoMatrix(gray, cells) {
+        const cellWidth = gray.cols / cells;
+        const cellHeight = gray.rows / cells;
+        const means = [];
+
+        for (let y = 0; y < cells; y += 1) {
+          const row = [];
+          for (let x = 0; x < cells; x += 1) {
+            row.push(sampleGrayCell(gray, x * cellWidth, y * cellHeight, cellWidth, cellHeight));
+          }
+          means.push(row);
+        }
+
+        const values = means.flat();
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        if (max - min < 28) return null;
+
+        const threshold = (min + max) / 2;
+        return means.map((row) => row.map((value) => (value > threshold ? 1 : 0)));
+      }
+
+      function sampleGrayCell(gray, x, y, width, height) {
+        const left = Math.max(0, Math.round(x + width * 0.28));
+        const right = Math.min(gray.cols - 1, Math.round(x + width * 0.72));
+        const top = Math.max(0, Math.round(y + height * 0.28));
+        const bottom = Math.min(gray.rows - 1, Math.round(y + height * 0.72));
+        let sum = 0;
+        let count = 0;
+
+        for (let py = top; py <= bottom; py += 1) {
+          const rowOffset = py * gray.cols;
+          for (let px = left; px <= right; px += 1) {
+            sum += gray.data[rowOffset + px];
+            count += 1;
+          }
+        }
+
+        return count ? sum / count : 0;
+      }
+
+      function matchArucoPattern(matrix) {
+        let best = null;
+
+        // On compare toutes les rotations pour accepter un marqueur posé
+        // dans n'importe quel sens sur le coin de la cible.
+        for (const [id, pattern] of ARUCO_MARKER_PATTERNS) {
+          for (let rotation = 0; rotation < 4; rotation += 1) {
+            const rotated = rotateMatrix(matrix, rotation);
+            const mismatch = hammingDistance(rotated, pattern);
+            const score = 1 - mismatch / 36;
+            if (!best || mismatch < best.mismatch) {
+              best = { id, rotation, mismatch, score };
+            }
+          }
+        }
+
+        return best && best.mismatch <= 5 ? best : null;
+      }
+
+      function rotateMatrix(matrix, turns) {
+        let rotated = matrix;
+        for (let turn = 0; turn < turns; turn += 1) {
+          rotated = rotated[0].map((_, x) => rotated.map((row) => row[x]).reverse());
+        }
+        return rotated;
+      }
+
+      function hammingDistance(a, b) {
+        let distanceValue = 0;
+        for (let y = 0; y < a.length; y += 1) {
+          for (let x = 0; x < a[y].length; x += 1) {
+            if (a[y][x] !== b[y][x]) distanceValue += 1;
+          }
+        }
+        return distanceValue;
+      }
+
+      function dedupeArucoMarkers(markers) {
+        const sorted = markers.slice().sort((a, b) =>
+          b.area - a.area || b.score - a.score
+        );
+        const unique = [];
+
+        for (const marker of sorted) {
+          const sameLocation = markers.filter((candidate) => {
+            if (candidate === marker || candidate.id !== marker.id) return false;
+            const referenceSize = Math.sqrt(Math.max(candidate.area, marker.area));
+            return distance(candidate.center, marker.center) < referenceSize * 0.42;
+          });
+
+          const largestArea = Math.max(marker.area, ...sameLocation.map((m) => m.area));
+          const outerCandidateExists = largestArea > marker.area * 1.55;
+
+          if (outerCandidateExists) marker.useInnerContourExpansion = true;
+
+          const duplicate = unique.some((item) => {
+            if (item.id !== marker.id) return false;
+            const referenceSize = Math.sqrt(Math.max(item.area, marker.area));
+            return distance(item.center, marker.center) < referenceSize * 0.42;
+          });
+
+          if (!duplicate) unique.push(marker);
+        }
+
+        return unique;
+      }
+
+      function bestArucoMarkersById(markers) {
+        const expectedIds = new Set(ARUCO_FRAME_ROLES.map((item) => item.id));
+        const byId = new Map();
+
+        for (const marker of markers) {
+          if (!expectedIds.has(marker.id)) continue;
+          const previous = byId.get(marker.id);
+          if (
+            !previous ||
+            marker.area > previous.area * 1.03 ||
+            (Math.abs(marker.area - previous.area) <= previous.area * 0.03 &&
+             marker.score > previous.score)
+          ) {
+            byId.set(marker.id, marker);
+          }
+        }
+        return byId;
+      }
+
+      function buildArucoFrameFromRoles(byId, width, height) {
+        const markers = [];
+        const points = [];
+
+        for (const item of ARUCO_FRAME_ROLES) {
+          const marker = byId.get(item.id);
+          if (!marker) return null;
+          markers.push(marker);
+          points.push(selectArucoFrameCorner(marker, item.role));
+        }
+
+        return buildArucoFrameResult(points, markers, width, height, "ArUco 4x4");
+      }
+
+      function buildArucoFrameFromPositions(byId, width, height) {
+        const markers = Array.from(byId.values());
+        if (markers.length < 4) return null;
+
+        // Le placement physique des IDs peut changer : on ordonne donc les
+        // centres détectés pour reconstruire haut-gauche, haut-droite, etc.
+        const centerRefs = markers.map((marker, index) => ({
+          x: marker.center.x,
+          y: marker.center.y,
+          index
+        }));
+        const orderedCenters = orderCorners(centerRefs);
+        const roles = ["topLeft", "topRight", "bottomRight", "bottomLeft"];
+        const points = orderedCenters.map((center, index) => selectArucoFrameCorner(markers[center.index], roles[index]));
+        const orderedMarkers = orderedCenters.map((center) => markers[center.index]);
+
+        return buildArucoFrameResult(points, orderedMarkers, width, height, "ArUco 4x4 positions");
+      }
+
+      function buildArucoFrameResult(points, markers, width, height, label) {
+        const ordered = orderCorners(points);
+        if (!isValidQuad(ordered, width, height)) return null;
+
+        const averageScore = markers.reduce((sum, marker) => sum + marker.score, 0) / markers.length;
+        const confidence = clamp(averageScore * 0.72 + geometryScore(ordered, width, height) * 0.28, 0, 1);
+        if (confidence < 0.64) return null;
+
+        return { points: ordered, confidence, label };
+      }
+
+      function selectArucoFrameCorner(marker, role) {
+        /*
+          Le décodeur lit un motif total de 6 x 6 cellules :
+          1 cellule de bordure noire + coeur utile 4 x 4 + 1 cellule de bordure.
+
+          Selon le seuillage, le contour OpenCV peut parfois suivre le coeur
+          intérieur au lieu du bord externe. Pour rendre le cadrage indépendant
+          de ce choix, on extrapole le quadrilatère détecté autour de son centre.
+
+          Si le contour correspond déjà au marqueur complet 6x6, aucune extension
+          importante n'est nécessaire. Si le contour correspond au coeur 4x4,
+          l'échelle géométrique correcte est 6/4 = 1,5.
+
+          On détecte le cas intérieur à partir du meilleur contour disponible :
+          les contours très proches du centre mais nettement plus petits que les
+          autres candidats de même ID sont déjà filtrés en amont. Le facteur 1,5
+          est appliqué explicitement ici pour récupérer le bord physique extérieur
+          attendu par la calibration de la cible.
+        */
+        const corners = orderCorners(marker.corners);
+        const center = centroid(corners);
+        const scaleToOuter = marker.useInnerContourExpansion ? 1.5 : 1.0;
+
+        const outer = corners.map((point) => ({
+          x: center.x + (point.x - center.x) * scaleToOuter,
+          y: center.y + (point.y - center.y) * scaleToOuter
+        }));
+
+        if (role === "topLeft") return outer[0];
+        if (role === "topRight") return outer[1];
+        if (role === "bottomRight") return outer[2];
+        return outer[3];
+      }
+
+      function centroid(points) {
+        return points.reduce(
+          (sum, point) => ({ x: sum.x + point.x / points.length, y: sum.y + point.y / points.length }),
+          { x: 0, y: 0 }
+        );
+      }
+
+      function detectFrameCorners(src) {
+        const maxSide = Math.max(src.cols, src.rows);
+        const scale = Math.min(1, CONFIG.detectionMaxSide / maxSide);
+        let work = null;
+
+        try {
+          if (scale < 1) {
+            work = new cv.Mat();
+            cv.resize(src, work, new cv.Size(Math.round(src.cols * scale), Math.round(src.rows * scale)), 0, 0, cv.INTER_AREA);
+          } else {
+            work = src.clone();
+          }
+
+          const candidates = [];
+          collectEdgeCandidates(work, candidates);
+          collectAdaptiveColorCandidates(work, candidates);
+          collectAdaptiveThresholdCandidates(work, candidates);
+          collectHoughCandidates(work, candidates);
+
+          const best = chooseFrameCandidate(work, candidates);
+          if (!best || best.confidence < 0.54) return null;
+
+          return {
+            corners: best.points.map((point) => ({
+              x: point.x / scale,
+              y: point.y / scale
+            })),
+            confidence: best.confidence,
+            label: best.label
+          };
+        } finally {
+          deleteMat(work);
+        }
+      }
+
+      function collectAdaptiveColorCandidates(src, candidates) {
+        let rgb = null;
+        let hsv = null;
+        let mask = null;
+        let low = null;
+        let high = null;
+        let kernel = null;
+        let contours = null;
+        let hierarchy = null;
+
+        try {
+          rgb = new cv.Mat();
+          hsv = new cv.Mat();
+          mask = new cv.Mat();
+          cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB);
+          cv.cvtColor(rgb, hsv, cv.COLOR_RGB2HSV);
+
+          low = new cv.Mat(hsv.rows, hsv.cols, hsv.type(), [0, 42, 36, 0]);
+          high = new cv.Mat(hsv.rows, hsv.cols, hsv.type(), [179, 255, 255, 255]);
+          cv.inRange(hsv, low, high, mask);
+
+          kernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(9, 9));
+          cv.morphologyEx(mask, mask, cv.MORPH_OPEN, kernel);
+          cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, kernel);
+
+          contours = new cv.MatVector();
+          hierarchy = new cv.Mat();
+          cv.findContours(mask, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+          collectQuadCandidates(contours, src.cols * src.rows, "couleur adaptative", 0.9, candidates);
+        } catch (error) {
+          console.warn("Détection couleur adaptative échouée", error);
+        } finally {
+          deleteMat(rgb);
+          deleteMat(hsv);
+          deleteMat(mask);
+          deleteMat(low);
+          deleteMat(high);
+          deleteMat(kernel);
+          deleteMat(contours);
+          deleteMat(hierarchy);
+        }
+      }
+
+      function collectEdgeCandidates(src, candidates) {
+        let gray = null;
+        let blurred = null;
+        let edges = null;
+        let kernel = null;
+        let contours = null;
+        let hierarchy = null;
+
+        try {
+          gray = new cv.Mat();
+          blurred = new cv.Mat();
+          edges = new cv.Mat();
+          cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+          cv.GaussianBlur(gray, blurred, new cv.Size(5, 5), 0);
+          cv.Canny(blurred, edges, 42, 150);
+
+          kernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7));
+          cv.morphologyEx(edges, edges, cv.MORPH_CLOSE, kernel);
+
+          contours = new cv.MatVector();
+          hierarchy = new cv.Mat();
+          cv.findContours(edges, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+          collectQuadCandidates(contours, src.cols * src.rows, "contours", 1, candidates);
+        } finally {
+          deleteMat(gray);
+          deleteMat(blurred);
+          deleteMat(edges);
+          deleteMat(kernel);
+          deleteMat(contours);
+          deleteMat(hierarchy);
+        }
+      }
+
+      function collectAdaptiveThresholdCandidates(src, candidates) {
+        let gray = null;
+        let blurred = null;
+        let mask = null;
+        let kernel = null;
+        let contours = null;
+        let hierarchy = null;
+
+        try {
+          gray = new cv.Mat();
+          blurred = new cv.Mat();
+          mask = new cv.Mat();
+          cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+          cv.GaussianBlur(gray, blurred, new cv.Size(5, 5), 0);
+          cv.adaptiveThreshold(blurred, mask, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY_INV, 41, 7);
+
+          kernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(7, 7));
+          cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, kernel);
+
+          contours = new cv.MatVector();
+          hierarchy = new cv.Mat();
+          cv.findContours(mask, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+          collectQuadCandidates(contours, src.cols * src.rows, "contraste", 0.86, candidates);
+        } finally {
+          deleteMat(gray);
+          deleteMat(blurred);
+          deleteMat(mask);
+          deleteMat(kernel);
+          deleteMat(contours);
+          deleteMat(hierarchy);
+        }
+      }
+
+      function collectHoughCandidates(src, candidates) {
+        let gray = null;
+        let blurred = null;
+        let edges = null;
+        let lines = null;
+
+        try {
+          gray = new cv.Mat();
+          blurred = new cv.Mat();
+          edges = new cv.Mat();
+          lines = new cv.Mat();
+          cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+          cv.GaussianBlur(gray, blurred, new cv.Size(5, 5), 0);
+          cv.Canny(blurred, edges, 38, 135);
+
+          const minSide = Math.min(src.cols, src.rows);
+          cv.HoughLinesP(edges, lines, 1, Math.PI / 180, Math.max(50, Math.round(minSide * 0.08)), Math.max(45, Math.round(minSide * 0.18)), Math.max(10, Math.round(minSide * 0.025)));
+          const segments = [];
+          for (let i = 0; i < lines.rows; i += 1) {
+            const x1 = lines.data32S[i * 4];
+            const y1 = lines.data32S[i * 4 + 1];
+            const x2 = lines.data32S[i * 4 + 2];
+            const y2 = lines.data32S[i * 4 + 3];
+            const length = Math.hypot(x2 - x1, y2 - y1);
+            if (length < minSide * 0.12) continue;
+            let angle = Math.atan2(y2 - y1, x2 - x1);
+            if (angle < 0) angle += Math.PI;
+            segments.push({ x1, y1, x2, y2, length, angle });
+          }
+
+          const groups = dominantLineGroups(segments);
+          if (groups.length < 2) return;
+
+          for (let i = 0; i < groups.length - 1; i += 1) {
+            for (let j = i + 1; j < groups.length; j += 1) {
+              const angleDiff = Math.abs(groups[i].angle - groups[j].angle);
+              const normalizedDiff = Math.min(angleDiff, Math.PI - angleDiff);
+              if (normalizedDiff < Math.PI * 0.28 || normalizedDiff > Math.PI * 0.72) continue;
+              const points = quadFromLineGroups(groups[i].segments, groups[j].segments, src.cols, src.rows);
+              if (points) candidates.push({ points: orderCorners(points), label: "segments interrompus", methodWeight: 0.92 });
+            }
+          }
+        } catch (error) {
+          console.warn("Détection par segments échouée", error);
+        } finally {
+          deleteMat(gray);
+          deleteMat(blurred);
+          deleteMat(edges);
+          deleteMat(lines);
+        }
+      }
+
+      function collectQuadCandidates(contours, imageArea, label, methodWeight, candidates) {
+        if (!contours || contours.size() === 0) return;
+
+        const minArea = imageArea * 0.012;
+        const maxArea = imageArea * 0.96;
+
+        for (let i = 0; i < contours.size(); i += 1) {
+          const contour = contours.get(i);
+          let approx = null;
+
+          try {
+            const area = cv.contourArea(contour);
+            if (area < minArea || area > maxArea) continue;
+
+            const peri = cv.arcLength(contour, true);
+            approx = new cv.Mat();
+            cv.approxPolyDP(contour, approx, Math.max(4, 0.025 * peri), true);
+
+            let points = null;
+            let score = area;
+
+            if (approx.rows === 4) {
+              points = pointsFromApprox(approx);
+              score = rectangularityScore(points, imageArea);
+            } else if (area > imageArea * 0.04) {
+              points = cv.RotatedRect.points(cv.minAreaRect(contour));
+              score = 0.72;
+            }
+
+            if (points && score > 0.22) {
+              candidates.push({
+                points: orderCorners(points),
+                label,
+                methodWeight,
+                contourScore: score
+              });
+            }
+          } finally {
+            deleteMat(approx);
+            deleteMat(contour);
+          }
+        }
+      }
+
+      function pointsFromApprox(approx) {
+        const points = [];
+        for (let i = 0; i < 4; i += 1) {
+          points.push({
+            x: approx.data32S[i * 2],
+            y: approx.data32S[i * 2 + 1]
+          });
+        }
+        return points;
+      }
+
+      function rectangularityScore(points, imageArea) {
+        const ordered = orderCorners(points);
+        const sides = [
+          distance(ordered[0], ordered[1]),
+          distance(ordered[1], ordered[2]),
+          distance(ordered[2], ordered[3]),
+          distance(ordered[3], ordered[0])
+        ];
+        const shortest = Math.min(...sides);
+        const longest = Math.max(...sides);
+        const area = polygonArea(ordered);
+        const areaRatio = area / imageArea;
+        if (shortest < Math.sqrt(imageArea) * 0.08 || longest / shortest > 4.3 || areaRatio < 0.015 || areaRatio > 0.96) return 0.1;
+        const aspectScore = clamp(1 - Math.max(0, longest / shortest - 2.35) / 1.95, 0.25, 1);
+        const areaScore = clamp(areaRatio / 0.16, 0.35, 1);
+        return aspectScore * 0.55 + areaScore * 0.45;
+      }
+
+      function chooseFrameCandidate(src, candidates) {
+        if (!candidates.length) return null;
+
+        const unique = [];
+        for (const candidate of candidates) {
+          const ordered = orderCorners(candidate.points);
+          if (!isValidQuad(ordered, src.cols, src.rows)) continue;
+          const duplicate = unique.some((item) => averageCornerDistance(item.points, ordered) < Math.min(src.cols, src.rows) * 0.025);
+          if (!duplicate) unique.push({ ...candidate, points: ordered });
+        }
+
+        let best = null;
+        for (const candidate of unique) {
+          const geometry = geometryScore(candidate.points, src.cols, src.rows);
+          const band = frameBandScore(src, candidate.points);
+          const confidence = clamp(
+            (geometry * 0.34 + band * 0.46 + (candidate.contourScore || 0.62) * 0.12 + candidate.methodWeight * 0.08),
+            0,
+            1
+          );
+
+          if (!best || confidence > best.confidence) {
+            best = { ...candidate, confidence };
+          }
+        }
+
+        return best;
+      }
+
+      function isValidQuad(points, width, height) {
+        const area = polygonArea(points);
+        if (area < width * height * 0.015 || area > width * height * 0.97) return false;
+        const sides = [
+          distance(points[0], points[1]),
+          distance(points[1], points[2]),
+          distance(points[2], points[3]),
+          distance(points[3], points[0])
+        ];
+        const shortest = Math.min(...sides);
+        const longest = Math.max(...sides);
+        return shortest > Math.min(width, height) * 0.08 && longest / shortest < 4.5;
+      }
+
+      function geometryScore(points, width, height) {
+        const areaRatio = polygonArea(points) / (width * height);
+        const sides = [
+          distance(points[0], points[1]),
+          distance(points[1], points[2]),
+          distance(points[2], points[3]),
+          distance(points[3], points[0])
+        ];
+        const shortest = Math.min(...sides);
+        const longest = Math.max(...sides);
+        const aspect = longest / shortest;
+        const areaScore = clamp((areaRatio - 0.015) / 0.28, 0.25, 1);
+        const aspectScore = clamp(1 - Math.max(0, aspect - 2.4) / 2.1, 0.25, 1);
+        const margin = Math.min(...points.map((point) => Math.min(point.x, point.y, width - point.x, height - point.y)));
+        const marginScore = margin < -6 ? 0.45 : 1;
+        return clamp(areaScore * 0.45 + aspectScore * 0.45 + marginScore * 0.1, 0, 1);
+      }
+
+      function frameBandScore(src, points) {
+        const sides = [
+          [points[0], points[1]],
+          [points[1], points[2]],
+          [points[2], points[3]],
+          [points[3], points[0]]
+        ];
+        const sideScores = sides.map(([a, b]) => scoreFrameSide(src, a, b));
+        sideScores.sort((a, b) => b - a);
+        const kept = sideScores.slice(0, 3);
+        return kept.reduce((sum, value) => sum + value, 0) / kept.length;
+      }
+
+      function scoreFrameSide(src, a, b) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const length = Math.hypot(dx, dy);
+        if (length < 1) return 0;
+
+        const nx = -dy / length;
+        const ny = dx / length;
+        const band = clamp(Math.min(src.cols, src.rows) * 0.055, 14, 48);
+        const samples = [];
+
+        for (let i = 1; i <= 18; i += 1) {
+          const t = i / 19;
+          const x = a.x + dx * t;
+          const y = a.y + dy * t;
+          const sample = scoreNormalProfile(src, x, y, nx, ny, band);
+          if (sample !== null) samples.push(sample);
+        }
+
+        if (!samples.length) return 0;
+        samples.sort((x, y) => y - x);
+        const kept = samples.slice(0, Math.max(4, Math.ceil(samples.length * 0.68)));
+        return kept.reduce((sum, value) => sum + value, 0) / kept.length;
+      }
+
+      function scoreNormalProfile(src, x, y, nx, ny, band) {
+        const offsets = [-0.45, -0.08, 0.18, 0.38, 0.6, 0.82, 1.06].map((value) => value * band);
+        const profile = [];
+
+        for (const offset of offsets) {
+          const pixel = samplePixel(src, x + nx * offset, y + ny * offset);
+          if (!pixel) return null;
+          profile.push(pixel);
+        }
+
+        const transitions = [];
+        for (let i = 1; i < profile.length; i += 1) {
+          transitions.push(
+            Math.abs(profile[i].luma - profile[i - 1].luma) / 255 +
+            Math.abs(profile[i].sat - profile[i - 1].sat) / 255
+          );
+        }
+        transitions.sort((a, b) => b - a);
+        const transitionScore = clamp((transitions[0] + transitions[1] - 0.18) / 0.72, 0, 1);
+
+        const middle = profile.slice(2, 5);
+        const side = [profile[1], profile[5]];
+        const brightMiddle = Math.max(...middle.map((item) => item.luma));
+        const sideLuma = side.reduce((sum, item) => sum + item.luma, 0) / side.length;
+        const middleSat = middle.reduce((sum, item) => sum + item.sat, 0) / middle.length;
+        const sideSat = side.reduce((sum, item) => sum + item.sat, 0) / side.length;
+        const whiteLineScore = clamp(((brightMiddle - sideLuma) / 70 + (sideSat - middleSat) / 90) / 2, 0, 1);
+        const coloredSideScore = clamp(sideSat / 95, 0, 1);
+
+        return transitionScore * 0.5 + whiteLineScore * 0.32 + coloredSideScore * 0.18;
+      }
+
+      function samplePixel(src, x, y) {
+        const px = Math.round(x);
+        const py = Math.round(y);
+        if (px < 0 || py < 0 || px >= src.cols || py >= src.rows) return null;
+        const index = (py * src.cols + px) * src.channels();
+        const r = src.data[index];
+        const g = src.data[index + 1];
+        const b = src.data[index + 2];
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        return {
+          luma: 0.2126 * r + 0.7152 * g + 0.0722 * b,
+          sat: max === 0 ? 0 : ((max - min) / max) * 255
+        };
+      }
+
+      function dominantLineGroups(segments) {
+        if (segments.length < 4) return [];
+        const bins = new Array(18).fill(0).map((_, index) => ({ index, weight: 0, segments: [] }));
+        for (const segment of segments) {
+          const index = Math.min(17, Math.floor(segment.angle / Math.PI * 18));
+          bins[index].weight += segment.length;
+          bins[index].segments.push(segment);
+        }
+        return bins
+          .filter((bin) => bin.segments.length >= 2)
+          .sort((a, b) => b.weight - a.weight)
+          .slice(0, 4)
+          .map((bin) => ({
+            angle: ((bin.index + 0.5) / 18) * Math.PI,
+            segments: bin.segments
+          }));
+      }
+
+      function quadFromLineGroups(groupA, groupB, width, height) {
+        const pairA = extremeLinesFromSegments(groupA);
+        const pairB = extremeLinesFromSegments(groupB);
+        if (!pairA || !pairB) return null;
+
+        const points = [
+          lineIntersection(pairA.low, pairB.low),
+          lineIntersection(pairA.high, pairB.low),
+          lineIntersection(pairA.high, pairB.high),
+          lineIntersection(pairA.low, pairB.high)
+        ];
+
+        if (points.some((point) => !point)) return null;
+        const relaxedBounds = Math.max(width, height) * 0.12;
+        if (points.some((point) => point.x < -relaxedBounds || point.y < -relaxedBounds || point.x > width + relaxedBounds || point.y > height + relaxedBounds)) return null;
+        return points;
+      }
+
+      function extremeLinesFromSegments(segments) {
+        if (segments.length < 2) return null;
+        const lines = segments.map((segment) => {
+          const line = lineFromPoints({ x: segment.x1, y: segment.y1 }, { x: segment.x2, y: segment.y2 });
+          return {
+            ...line,
+            length: segment.length,
+            projection: line.a * ((segment.x1 + segment.x2) / 2) + line.b * ((segment.y1 + segment.y2) / 2)
+          };
+        }).sort((a, b) => a.projection - b.projection);
+
+        const lowGroup = lines.slice(0, Math.max(1, Math.ceil(lines.length * 0.25)));
+        const highGroup = lines.slice(Math.max(0, Math.floor(lines.length * 0.75)));
+        const low = longestLine(lowGroup);
+        const high = longestLine(highGroup);
+        if (!low || !high || Math.abs(high.projection - low.projection) < 24) return null;
+        return { low, high };
+      }
+
+      function lineFromPoints(a, b) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const length = Math.hypot(dx, dy) || 1;
+        const lineA = dy / length;
+        const lineB = -dx / length;
+        return {
+          a: lineA,
+          b: lineB,
+          c: -(lineA * a.x + lineB * a.y)
+        };
+      }
+
+      function lineIntersection(line1, line2) {
+        const det = line1.a * line2.b - line2.a * line1.b;
+        if (Math.abs(det) < 0.0001) return null;
+        return {
+          x: (line1.b * line2.c - line2.b * line1.c) / det,
+          y: (line2.a * line1.c - line1.a * line2.c) / det
+        };
+      }
+
+      function longestLine(lines) {
+        return lines.reduce((best, line) => (!best || line.length > best.length ? line : best), null);
+      }
+
+      function averageCornerDistance(a, b) {
+        const orderedA = orderCorners(a);
+        const orderedB = orderCorners(b);
+        return orderedA.reduce((sum, point, index) => sum + distance(point, orderedB[index]), 0) / 4;
+      }
+
+      function polygonArea(points) {
+        let area = 0;
+        for (let i = 0; i < points.length; i += 1) {
+          const current = points[i];
+          const next = points[(i + 1) % points.length];
+          area += current.x * next.y - next.x * current.y;
+        }
+        return Math.abs(area) / 2;
+      }
+
+      function orderCorners(points) {
+        const sortedBySum = [...points].sort((a, b) => (a.x + a.y) - (b.x + b.y));
+        const sortedByDiff = [...points].sort((a, b) => (a.x - a.y) - (b.x - b.y));
+        return [
+          sortedBySum[0],
+          sortedByDiff[sortedByDiff.length - 1],
+          sortedBySum[sortedBySum.length - 1],
+          sortedByDiff[0]
+        ];
+      }
+
+      async function getDatabase(map) {
+        await loadDatabase(map);
+        const db = state.db[map];
+        if (db.status !== "loaded" || db.rows.length === 0) {
+          throw friendlyError(
+            "Base indisponible",
+            `${CONFIG.dbFiles[map]} n’a pas pu être chargé. Placez ce CSV à côté du fichier HTML et ouvrez la page depuis un serveur local.`
+          );
+        }
+        return db.rows;
+      }
+
+      async function loadDatabase(map) {
+        const db = state.db[map];
+        if (!db || db.status === "loaded") return db ? db.rows : [];
+        if (db.status === "loading") {
+          await waitUntil(() => db.status !== "loading", 7000);
+          return db.rows;
+        }
+
+        db.status = "loading";
+        db.error = "";
+        renderOptions();
+
+        try {
+          const text = await fetchText(CONFIG.dbFiles[map], CONFIG.requestTimeoutMs);
+          const rows = parseCsv(text, ";").map(normalizePlace).filter(Boolean);
+          if (rows.length === 0) throw new Error("aucune ligne valide");
+
+          db.rows = rows;
+          db.status = "loaded";
+        } catch (error) {
+          db.rows = [];
+          db.status = "error";
+          db.error = explainFetchError(error);
+        } finally {
+          renderOptions();
+        }
+
+        return db.rows;
+      }
+
+      function parseCsv(text, delimiter) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let quoted = false;
+
+        for (let i = 0; i < text.length; i += 1) {
+          const char = text[i];
+          const next = text[i + 1];
+
+          if (char === '"') {
+            if (quoted && next === '"') {
+              field += '"';
+              i += 1;
+            } else {
+              quoted = !quoted;
+            }
+            continue;
+          }
+
+          if (char === delimiter && !quoted) {
+            row.push(field);
+            field = "";
+            continue;
+          }
+
+          if ((char === "\n" || char === "\r") && !quoted) {
+            if (char === "\r" && next === "\n") i += 1;
+            row.push(field);
+            if (row.some((value) => value.trim() !== "")) rows.push(row);
+            row = [];
+            field = "";
+            continue;
+          }
+
+          field += char;
+        }
+
+        row.push(field);
+        if (row.some((value) => value.trim() !== "")) rows.push(row);
+        if (rows.length < 2) return [];
+
+        const headers = rows[0].map(normalizeHeader);
+        return rows.slice(1).map((values) => {
+          const item = {};
+          headers.forEach((header, index) => {
+            item[header] = (values[index] || "").trim();
+          });
+          return item;
+        });
+      }
+
+      function normalizeHeader(value) {
+        return String(value || "")
+          .trim()
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "");
+      }
+
+      function normalizePlace(row) {
+        const lat = toNumber(row.lat ?? row.latitude ?? row.y);
+        const lon = toNumber(row.lon ?? row.lng ?? row.longitude ?? row.x);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+
+        return {
+          ...row,
+          lat,
+          lon,
+          nom: cleanText(row.nom ?? row.name ?? row.ville ?? row.city ?? row.lieu ?? ""),
+          name: cleanText(row.name ?? row.nom ?? row.ville ?? row.city ?? ""),
+          type: cleanText(row.type ?? row.categorie ?? row.category ?? ""),
+          adresse: cleanText(row.adresse ?? row.address ?? ""),
+          maps: cleanText(row.maps ?? row.google_maps ?? row.googlemap ?? row.url ?? "")
+        };
+      }
+
+      function findNearest(lat, lon, rows) {
+        let bestPlace = null;
+        let bestDistance = Infinity;
+
+        for (const place of rows) {
+          if (!Number.isFinite(place.lat) || !Number.isFinite(place.lon)) continue;
+          const value = distanceKm(lat, lon, place.lat, place.lon);
+          if (value < bestDistance) {
+            bestDistance = value;
+            bestPlace = place;
+          }
+        }
+
+        return bestPlace ? { place: bestPlace, distance: bestDistance } : null;
+      }
+
+      function distanceKm(lat1, lon1, lat2, lon2) {
+        const earthRadius = 6371;
+        const dLat = degreesToRadians(lat2 - lat1);
+        const dLon = degreesToRadians(lon2 - lon1);
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos(degreesToRadians(lat1)) *
+          Math.cos(degreesToRadians(lat2)) *
+          Math.sin(dLon / 2) ** 2;
+        return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      async function reverseGeocode(lat, lon) {
+        try {
+          const params = new URLSearchParams({
+            format: "jsonv2",
+            lat: String(lat),
+            lon: String(lon),
+            zoom: "10",
+            addressdetails: "1",
+            "accept-language": "fr"
+          });
+          const data = await fetchJson(`https://nominatim.openstreetmap.org/reverse?${params}`, CONFIG.requestTimeoutMs);
+          const address = data.address || {};
+          return {
+            city: cleanText(address.city || address.town || address.village || address.municipality || address.hamlet || data.name || "Lieu inconnu"),
+            region: cleanText(address.state || address.region || ""),
+            department: cleanText(address.county || ""),
+            warning: ""
+          };
+        } catch (error) {
+          return {
+            city: "Position GPS",
+            region: "",
+            department: "",
+            warning: "Le géocodage réseau n’a pas répondu. Les coordonnées restent disponibles."
+          };
+        }
+      }
+
+      async function getCityInfo(city) {
+        if (state.cityInfoCache.has(city)) return state.cityInfoCache.get(city);
+
+        try {
+          const data = await fetchJson(
+            `https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(city)}`,
+            4500
+          );
+          const info = {
+            title: cleanText(data.title || city),
+            description: cleanText(data.description || ""),
+            extract: cleanText(data.extract || "")
+          };
+          state.cityInfoCache.set(city, info);
+          return info;
+        } catch (error) {
+          state.cityInfoCache.set(city, null);
+          return null;
+        }
+      }
+
+      function warmOpenCv() {
+        const start = () => ensureOpenCv().catch(() => { });
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(start, { timeout: 1800 });
+        } else {
+          window.setTimeout(start, 900);
+        }
+      }
+
+      function ensureOpenCv() {
+        if (isOpenCvReady()) {
+          //setEngineState("Analyse prête", "ready");
+          return Promise.resolve();
+        }
+
+        if (state.cvPromise) return state.cvPromise;
+
+        //setEngineState("Analyse en préparation");
+        state.cvPromise = new Promise((resolve, reject) => {
+          let settled = false;
+          let intervalId = 0;
+          let timeoutId = 0;
+
+          const finish = () => {
+            if (settled || !isOpenCvReady()) return;
+            settled = true;
+            window.clearInterval(intervalId);
+            window.clearTimeout(timeoutId);
+            //setEngineState("Analyse prête", "ready");
+            resolve();
+          };
+
+          const fail = () => {
+            if (settled) return;
+            settled = true;
+            window.clearInterval(intervalId);
+            window.clearTimeout(timeoutId);
+            //setEngineState("Analyse indisponible", "error");
+            reject(new Error("OpenCV unavailable"));
+          };
+
+          window.Module = window.Module || {};
+          window.Module.onRuntimeInitialized = finish;
+
+          if (!document.querySelector("script[data-opencv]")) {
+            const script = document.createElement("script");
+            script.src = CONFIG.cvUrl;
+            script.async = true;
+            script.defer = true;
+            script.dataset.opencv = "true";
+            script.onerror = fail;
+            script.onload = () => {
+              if (window.cv) window.cv.onRuntimeInitialized = finish;
+              finish();
+            };
+            document.head.append(script);
+          }
+
+          intervalId = window.setInterval(finish, 120);
+          timeoutId = window.setTimeout(fail, 22000);
+        }).catch((error) => {
+          state.cvPromise = null;
+          throw friendlyError(
+            "Analyse indisponible",
+            "OpenCV n’a pas pu se charger. Vérifiez la connexion internet, puis rechargez la page.",
+            error
+          );
+        });
+
+        return state.cvPromise;
+      }
+
+      function ensureHeicConverter() {
+        if (window.heic2any) return Promise.resolve();
+        if (state.heicPromise) return state.heicPromise;
+
+        state.heicPromise = loadScript(CONFIG.heicUrl).catch((error) => {
+          state.heicPromise = null;
+          throw friendlyError("Conversion HEIC indisponible", "Le convertisseur HEIC n’a pas pu se charger. Exportez la photo en JPEG.", error);
+        });
+        return state.heicPromise;
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error(`Script unavailable: ${src}`));
+          document.head.append(script);
+        });
+      }
+
+      function isOpenCvReady() {
+        return Boolean(window.cv && window.cv.Mat && window.cv.imread && window.cv.getPerspectiveTransform);
+      }
+
+      async function fetchText(url, timeoutMs) {
+        const response = await fetchWithTimeout(url, timeoutMs);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.text();
+      }
+
+      async function fetchJson(url, timeoutMs) {
+        const response = await fetchWithTimeout(url, timeoutMs);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      }
+
+      function fetchWithTimeout(url, timeoutMs) {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+        return fetch(url, {
+          signal: controller.signal,
+          cache: "force-cache"
+        }).finally(() => window.clearTimeout(timeout));
+      }
+
+      function waitUntil(predicate, timeoutMs) {
+        const started = performance.now();
+        return new Promise((resolve) => {
+          const tick = () => {
+            if (predicate() || performance.now() - started > timeoutMs) {
+              resolve();
+              return;
+            }
+            window.setTimeout(tick, 60);
+          };
+          tick();
+        });
+      }
+
+      function friendlyError(title, userMessage, originalError = null) {
+        const error = originalError instanceof Error ? originalError : new Error(userMessage);
+        error.title = title;
+        error.userMessage = userMessage;
+        return error;
+      }
+
+      function explainFetchError(error) {
+        if (error && error.name === "AbortError") return "délai dépassé";
+        if (location.protocol === "file:") return "ouvrez la page depuis un serveur local pour autoriser le chargement du CSV";
+        return "fichier introuvable ou illisible";
+      }
+
+      function safeExternalUrl(value) {
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function googleMapsUrl(query) {
+        return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+      }
+
+      function cleanText(value) {
+        return String(value || "").replace(/\s+/g, " ").trim();
+      }
+
+      function normalizeType(value) {
+        return cleanText(value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+
+      function toNumber(value) {
+        if (typeof value === "number") return value;
+        const normalized = String(value || "").trim().replace(",", ".");
+        return Number(normalized);
+      }
+
+      function degreesToRadians(value) {
+        return value * Math.PI / 180;
+      }
+
+      function distance(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function deleteMat(value) {
+        if (value && typeof value.delete === "function") {
+          value.delete();
+        }
+      }
+    })();
+  </script>
+</body>
+
+</html>
