@@ -771,16 +771,31 @@
       }
 
       function targetDimensions(corners) {
+        const zone = CONFIG.zones[state.currentMap];
+        const lonSpan = Math.abs(zone.lonMax - zone.lonMin);
+        const latSpan = Math.abs(zone.latMax - zone.latMin);
+        const gpsAspect = lonSpan / latSpan;
         const top = distance(corners[0], corners[1]);
         const right = distance(corners[1], corners[2]);
         const bottom = distance(corners[2], corners[3]);
         const left = distance(corners[3], corners[0]);
-        let width = Math.max(top, bottom);
-        let height = Math.max(left, right);
+        const measuredArea = Math.max(1, Math.max(top, bottom) * Math.max(left, right));
+        let width = Math.sqrt(measuredArea * gpsAspect);
+        let height = width / gpsAspect;
         const maxSide = 1400;
         const scale = Math.min(1, maxSide / Math.max(width, height));
-        width = clamp(Math.round(width * scale), 240, maxSide);
-        height = clamp(Math.round(height * scale), 240, maxSide);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+        if (Math.min(width, height) < 240) {
+          const minScale = 240 / Math.min(width, height);
+          width = Math.round(width * minScale);
+          height = Math.round(height * minScale);
+        }
+        if (Math.max(width, height) > maxSide) {
+          const maxScale = maxSide / Math.max(width, height);
+          width = Math.round(width * maxScale);
+          height = Math.round(height * maxScale);
+        }
         return { width, height };
       }
 
@@ -861,6 +876,7 @@
         state.manualCorners.push(point);
         drawOriginalPhoto();
         renderCornerHelp();
+        updateGuide();
 
         if (state.manualCorners.length < 4) {
           const next = CORNER_LABELS[state.manualCorners.length] || "coin suivant";
