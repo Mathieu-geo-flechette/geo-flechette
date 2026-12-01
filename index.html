@@ -17,8 +17,8 @@
 @media(max-width:620px){.app-header{padding-top:13px}.app-header p{display:none}.brand-mark{width:38px;height:38px}.app-shell{padding:0 10px 18px;gap:9px}.settings-grid{grid-template-columns:1fr}.control-group+.control-group{border-left:0;border-top:1px solid var(--line)}.guide{position:sticky;top:6px;z-index:8;padding:10px 12px;box-shadow:0 6px 20px rgba(79,57,37,.10)}.canvas-shell.is-empty{min-height:56vh}.canvas-shell canvas{max-height:64vh}.panel-header{min-height:45px;padding:9px 11px}.action-panel{position:sticky;bottom:6px;z-index:9;background:rgba(255,250,242,.96);backdrop-filter:blur(10px)}.quick-actions{flex:1}.quick-actions button{flex:1}.result-grid{grid-template-columns:1fr}.result-panel{padding:14px}.tools-body{right:0}}
 .action-panel{min-height:66px;max-height:66px;padding:9px 10px;overflow:hidden}.action-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;flex-wrap:nowrap}.action-strip button{min-width:0;min-height:46px;height:46px;padding:7px 7px;font-size:.8rem;line-height:1.05;white-space:normal;text-align:center}.action-strip button[hidden],#retryBtn{display:none!important}.tools{display:none!important}@media(max-width:620px){.action-panel{min-height:62px;max-height:62px;padding:7px}.action-strip{gap:5px}.action-strip button{min-height:46px;height:46px;padding:5px 3px;font-size:.71rem;letter-spacing:-.015em}.action-strip .danger-button{font-size:.69rem}}@media(max-width:380px){.action-strip button{font-size:.74rem;padding:5px 3px}}
 /* Options de jeu : commande depliable plus explicite sans augmenter sa hauteur */
-.settings summary{gap:10px}.settings-label{display:flex;align-items:center;gap:7px;min-width:0}.settings-label strong{font-size:.78rem;font-weight:750;color:var(--accent);background:#f4d0bc;padding:3px 7px;border-radius:999px;white-space:nowrap}.settings-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:.76rem;font-weight:800;white-space:nowrap}.settings-chevron{display:grid;place-items:center;width:20px;height:20px;border:1px solid #caa996;border-radius:50%;font-size:.8rem;line-height:1;transition:transform .16s ease}.settings summary:after{content:none}.settings[open] .settings-chevron{transform:rotate(180deg)}.settings[open] .settings-toggle-text{font-size:0}.settings[open] .settings-toggle-text:after{content:"Réduire";font-size:.76rem}
-.settings[open] #settingsMapLabel{display:none}</style>
+.settings summary{gap:10px}.settings-label{display:flex;align-items:center;gap:5px;min-width:0}.settings-label strong{font-size:.74rem;font-weight:750;color:var(--accent);background:#f4d0bc;padding:3px 7px;border-radius:999px;white-space:nowrap}.settings-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:.76rem;font-weight:800;white-space:nowrap}.settings-chevron{display:grid;place-items:center;width:20px;height:20px;border:1px solid #caa996;border-radius:50%;font-size:.8rem;line-height:1;transition:transform .16s ease}.settings summary:after{content:none}.settings[open] .settings-chevron{transform:rotate(180deg)}.settings[open] .settings-toggle-text{font-size:0}.settings[open] .settings-toggle-text:after{content:"Réduire";font-size:.76rem}
+.settings[open] #settingsMapLabel,.settings[open] #settingsResultLabel{display:none}</style>
 </head>
 <body>
 <header class="app-header">
@@ -26,7 +26,7 @@
 </header>
 <main class="app-shell">
 <details class="settings">
-<summary><span class="settings-label">Options de jeu <strong id="settingsMapLabel">France</strong></span><span class="settings-toggle" aria-hidden="true"><span class="settings-toggle-text">Afficher</span><span class="settings-chevron">⌄</span></span></summary>
+<summary><span class="settings-label">Options de jeu <strong id="settingsMapLabel">France</strong><strong id="settingsResultLabel" class="result-chip">Ville à découvrir</strong></span><span class="settings-toggle" aria-hidden="true"><span class="settings-toggle-text">Afficher</span><span class="settings-chevron">⌄</span></span></summary>
 <div class="settings-grid">
 <section aria-label="Choix de la carte" class="control-group"><h2 class="control-title">Carte</h2><div aria-label="Choix de la carte" class="segmented" role="group"><button aria-pressed="true" class="segment" data-map="france" type="button">France</button><button aria-pressed="false" class="segment" data-map="lyon" type="button">Lyon</button></div></section>
 <section aria-label="Options de résultat" class="control-group" id="optionsPanel"></section>
@@ -276,8 +276,6 @@
         if (!CONFIG.zones[map] || map === state.currentMap) return;
 
         state.currentMap = map;
-        const settingsMapLabel = document.getElementById("settingsMapLabel");
-        if (settingsMapLabel) settingsMapLabel.textContent = map === "france" ? "France" : "Lyon";
         state.runSerial += 1;
         renderOptions();
         //setStatus("Carte modifiée", map === "france" ? "Mode France actif." : "Mode Lyon actif.", "info");
@@ -294,6 +292,20 @@
         }
 
         syncControls();
+      }
+
+      function updateSettingsSummary() {
+        const mapLabel = document.getElementById("settingsMapLabel");
+        const resultLabel = document.getElementById("settingsResultLabel");
+        if (mapLabel) mapLabel.textContent = state.currentMap === "france" ? "France" : "Lyon";
+        if (resultLabel) {
+          if (state.currentMap === "france") {
+            resultLabel.textContent = state.resultMode === "database" ? "Ville à découvrir" : "Ville touchée";
+          } else {
+            const labels = { all: "Tout", bar: "Bars", restaurant: "Restaurants", activite: "Activités" };
+            resultLabel.textContent = labels[state.lyonMode] || "Tout";
+          }
+        }
       }
 
       function renderOptions() {
@@ -318,6 +330,7 @@
           select.value = state.resultMode;
           select.addEventListener("change", () => {
             state.resultMode = select.value;
+            updateSettingsSummary();
             if (state.targetReady && state.clickPoint) runAnalysis();
           });
           field.append(select);
@@ -337,11 +350,14 @@
           select.value = state.lyonMode;
           select.addEventListener("change", () => {
             state.lyonMode = select.value;
+            updateSettingsSummary();
             if (state.targetReady && state.clickPoint) runAnalysis();
           });
           field.append(select);
           panel.append(field);
         }
+
+        updateSettingsSummary();
 
         /*const dbNote = document.createElement("p");
         dbNote.className = "small-note";
