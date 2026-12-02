@@ -695,11 +695,33 @@
       }
 
       function showArucoDetectionHelp() {
-        // La marche à suivre est volontairement concentrée dans la consigne supérieure.
-        // Le panneau inférieur reste réservé au résultat final.
-        els.output.classList.remove("is-visible");
-        els.output.replaceChildren();
-        updateGuide();
+        const root = messageRoot("warning");
+
+        const title = document.createElement("h2");
+        title.textContent = "La cible n’a pas été détectée";
+
+        const intro = document.createElement("p");
+        intro.textContent = "Pour une détection fiable :";
+
+        const instructions = document.createElement("ul");
+        instructions.className = "aruco-help";
+        const recommendations = [
+          "Cadrez toute la cible, avec les 4 repères noirs entièrement visibles.",
+          "Prenez la photo de face, assez près et sans flou.",
+          "Évitez qu’une fléchette, une ombre ou un reflet masque un repère."
+        ];
+        for (const recommendation of recommendations) {
+          const item = document.createElement("li");
+          item.textContent = recommendation;
+          instructions.append(item);
+        }
+
+        const conclusion = document.createElement("p");
+        conclusion.textContent = "Puis utilisez « Reprendre la photo ». Si besoin, choisissez « Saisir les coins ».";
+
+        root.append(title, intro, instructions, conclusion);
+        els.output.replaceChildren(root);
+        els.output.classList.add("is-visible");
       }
 
       function applyFrameCorners(corners, detection = null) {
@@ -930,7 +952,7 @@
         disposeImage();
         clearWorkspaceState();
         els.fileInput.value = "";
-        els.fileMeta.textContent = "Formats acceptés : JPEG, PNG, WebP, HEIC.";
+        els.fileMeta.textContent = "Cadrez toute la cible, de face, avec les 4 repères noirs visibles.";
         els.photoMeta.textContent = "Aucune image";
         els.workTitle.textContent = "Charger la cible";
         clearCanvas(ctx, els.canvas);
