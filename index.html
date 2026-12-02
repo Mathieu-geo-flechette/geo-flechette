@@ -22,7 +22,7 @@
 </head>
 <body>
 <header class="app-header">
-<div class="brand"><div aria-hidden="true" class="brand-mark">🎯</div><div><h1>Geo Fléchette</h1><p>Photographiez la cible, touchez l’impact, découvrez la destination.</p></div></div>
+<div class="brand"><div aria-hidden="true" class="brand-mark">🎯</div><div><h1>Geo Fléchette</h1><p>Lancez, photographiez, découvrez votre destination.</p></div></div>
 </header>
 <main class="app-shell">
 <details class="settings">
@@ -32,14 +32,14 @@
 <section aria-label="Options de résultat" class="control-group" id="optionsPanel"></section>
 </div>
 </details>
-<section aria-live="polite" class="guide"><div class="guide-step" id="guideStep">1</div><div class="guide-copy"><h2 id="guideTitle">Prenez la cible en photo</h2><p id="guideText">Cadrez entièrement les quatre repères noirs.</p></div></section>
+<section aria-live="polite" class="guide"><div class="guide-step" id="guideStep">1</div><div class="guide-copy"><h2 id="guideTitle">Prenez la cible en photo</h2><p id="guideText">Cadrez toute la cible : les 4 repères noirs doivent être entièrement visibles.</p></div></section>
 <section aria-label="Analyse de la cible" class="workspace">
 <article class="canvas-panel">
 <div class="panel-header"><h2 class="panel-title" id="workTitle">Charger la cible</h2><span class="meta" id="photoMeta">Aucune image</span></div>
-<div class="canvas-shell is-empty" id="canvasShell"><canvas aria-label="Photo de la cible" height="960" id="canvas" width="960"></canvas><div class="empty-state" id="photoEmpty"><div class="upload-empty"><label class="upload-button" for="fileInput">Prendre ou choisir une photo<input accept="image/*,.heic,.heif" capture="environment" id="fileInput" type="file"/></label><p class="hint" id="fileMeta">Les 4 repères ArUco doivent être visibles.</p></div></div></div>
+<div class="canvas-shell is-empty" id="canvasShell"><canvas aria-label="Photo de la cible" height="960" id="canvas" width="960"></canvas><div class="empty-state" id="photoEmpty"><div class="upload-empty"><label class="upload-button" for="fileInput">Prendre une photo<input accept="image/*,.heic,.heif" capture="environment" id="fileInput" type="file"/></label><p class="hint" id="fileMeta">Cadrez toute la cible, de face, avec les 4 repères noirs visibles.</p></div></div></div>
 <div aria-label="Coins du cadre" class="corner-help" hidden="" id="cornerHelp"></div>
 </article>
-<section aria-label="Actions" class="action-panel"><div class="quick-actions action-strip"><button class="primary-button" hidden="" id="retakePhotoBtn" type="button">Reprendre photo</button><button class="secondary-button" disabled="" hidden="" id="retryBtn" type="button">Replacer impact</button><button class="secondary-button" disabled="" id="manualFrameBtn" type="button">Coins manuels</button><button class="danger-button" disabled="" id="resetBtn" type="button">Nouvelle partie</button></div></section>
+<section aria-label="Actions" class="action-panel"><div class="quick-actions action-strip"><button class="primary-button" hidden="" id="retakePhotoBtn" type="button">Reprendre la photo</button><button class="secondary-button" disabled="" hidden="" id="retryBtn" type="button">Replacer impact</button><button class="secondary-button" disabled="" id="manualFrameBtn" type="button">Saisir les coins</button><button class="danger-button" disabled="" id="resetBtn" type="button">Nouvelle partie</button></div></section>
 </section>
 <section aria-live="polite" class="result-panel" id="output"></section>
 </main>
@@ -190,7 +190,7 @@
         els.canvas.addEventListener("pointermove", handleCanvasPointerMove);
         els.canvas.addEventListener("pointerup", handleCanvasPointerUp);
         els.canvas.addEventListener("pointercancel", clearPointerIntent);
-        els.manualFrameBtn.addEventListener("click", () => startManualCorners("Reprendre les coins", "Touchez les quatre coins du cadre sur la photo originale."));
+        els.manualFrameBtn.addEventListener("click", () => startManualCorners("Saisie des coins", "Touchez les 4 coins extérieurs de la cible, dans n’importe quel ordre."));
         els.retryBtn.addEventListener("click", retryImpact);
         els.retakePhotoBtn.addEventListener("click", () => els.fileInput.click());
         els.resetBtn.addEventListener("click", resetGame);
@@ -251,21 +251,21 @@
         if (!els.guideTitle) return;
         let step = "1";
         let title = "Prenez la cible en photo";
-        let text = "Cadrez entièrement les quatre repères noirs.";
+        let text = "Cadrez toute la cible : les 4 repères noirs doivent être entièrement visibles.";
         if (state.busy) {
-          step = "…"; title = "Analyse en cours"; text = "Gardez cette page ouverte quelques secondes.";
+          step = "…"; title = "Analyse de la photo…"; text = "Patientez un instant.";
         } else if (state.stage === "manualCorners") {
           step = String(Math.min(4, state.manualCorners.length + 1));
-          title = "Placez les quatre coins";
-          text = state.manualCorners.length < 4 ? `${state.manualCorners.length}/4 coins placés` : "Validation du cadrage…";
+          title = "Touchez les 4 coins de la cible";
+          text = state.manualCorners.length < 4 ? `${state.manualCorners.length}/4 coins placés · ordre indifférent` : "Recadrage…";
         } else if (state.stage === "detectionFailed") {
-          step = "!"; title = "Repères non détectés"; text = "Reprenez la photo ou placez les coins manuellement.";
+          step = "!"; title = "Cible non détectée"; text = "Reprenez la photo ou utilisez « Saisir les coins ».";
         } else if (state.targetReady && !state.clickPoint) {
-          step = "2"; title = "Touchez l’impact"; text = "Appuyez au centre exact du trou de la fléchette.";
+          step = "2"; title = "Touchez l’impact"; text = "Touchez le centre du trou. Recliquez ailleurs pour corriger.";
         } else if (state.targetReady && state.clickPoint) {
-          step = "✓"; title = "Destination trouvée"; text = "Consultez le résultat ou replacez l’impact.";
+          step = "✓"; title = "Destination trouvée"; text = "Faites défiler vers le bas pour voir le détail. Recliquez sur la cible pour corriger l’impact.";
         } else if (state.imageReady) {
-          step = "…"; title = "Recherche des repères"; text = "La cible va être recadrée automatiquement.";
+          step = "…"; title = "Détection de la cible…"; text = "Le cadrage se fait automatiquement.";
         }
         els.guideStep.textContent = step;
         els.guideTitle.textContent = title;
@@ -653,7 +653,7 @@
 
             drawOriginalPhoto();
 
-            els.workTitle.textContent = "ArUco non détectés";
+            els.workTitle.textContent = "Cible non détectée";
             els.photoMeta.textContent =
               `${els.canvas.width} x ${els.canvas.height}px`;
 
@@ -670,7 +670,7 @@
             "Les quatre repères ont été détectés. Touchez maintenant l’impact de la fléchette sur la carte."
           );
         } catch (error) {
-          console.error("Erreur pendant la détection ArUco :", error);
+          console.error("Erreur pendant la détection de la cible :", error);
 
           state.stage = "detectionFailed";
           state.targetReady = false;
@@ -694,45 +694,12 @@
         }
       }
 
-      function showArucoDetectionHelp(
-        introduction = "Les quatre repères ArUco n’ont pas été détectés."
-      ) {
-        const root = messageRoot("warning");
-
-        const title = document.createElement("h2");
-        title.textContent = "Reprenez la photo";
-
-        const intro = document.createElement("p");
-        intro.textContent = introduction;
-
-        const instructions = document.createElement("ul");
-        instructions.className = "aruco-help";
-
-        const recommendations = [
-          "Les quatre marqueurs noirs doivent être entièrement visibles.",
-          "Aucun marqueur ne doit être coupé par le bord de la photo.",
-          "La cible doit occuper une grande partie de l’image : ne prenez pas la photo de trop loin.",
-          "Gardez le téléphone raisonnablement face à la cible et évitez une perspective trop inclinée.",
-          "La fléchette ne doit masquer ou traverser aucun des quatre marqueurs.",
-          "L’ombre de la fléchette ne doit pas recouvrir un marqueur.",
-          "La photo doit être nette, sans flou de mouvement.",
-          "Évitez les reflets et les ombres fortes sur les motifs noirs et blancs.",
-          "Vérifiez que les quatre motifs restent suffisamment grands et lisibles dans la photo."
-        ];
-
-        for (const recommendation of recommendations) {
-          const item = document.createElement("li");
-          item.textContent = recommendation;
-          instructions.append(item);
-        }
-
-        const conclusion = document.createElement("p");
-        conclusion.textContent =
-          "Appuyez sur « Reprendre la photo » après avoir corrigé le cadrage. Si les quatre ArUco restent difficiles à détecter, utilisez « Reprendre les coins » pour sélectionner manuellement les quatre coins extérieurs de la cible.";
-
-        root.append(title, intro, instructions, conclusion);
-        els.output.replaceChildren(root);
-        els.output.classList.add("is-visible");
+      function showArucoDetectionHelp() {
+        // La marche à suivre est volontairement concentrée dans la consigne supérieure.
+        // Le panneau inférieur reste réservé au résultat final.
+        els.output.classList.remove("is-visible");
+        els.output.replaceChildren();
+        updateGuide();
       }
 
       function applyFrameCorners(corners, detection = null) {
@@ -825,7 +792,7 @@
         return { width: Math.round(width), height: Math.round(height) };
       }
 
-      function startManualCorners(title = "Reprendre les coins", text = "Touchez les quatre coins du cadre sur la photo originale.", force = false) {
+      function startManualCorners(title = "Saisie des coins", text = "Touchez les 4 coins extérieurs de la cible, dans n’importe quel ordre.", force = false) {
         if (!state.imageReady || (state.busy && !force)) return;
         state.runSerial += 1;
         state.stage = "manualCorners";
@@ -837,7 +804,7 @@
         drawOriginalPhoto();
         renderCornerHelp();
         //setStep(title, text);
-        showMessage("info", "Sélection manuelle du cadre", "Touchez manuellement les quatre coins de la cible sur votre photo.");
+        showMessage("info", "Saisie des coins", "Touchez les 4 coins extérieurs de la cible, dans n’importe quel ordre.");
         //setStatus("Sélection manuelle", "Touchez les quatre coins du cadre.", "info");
         syncControls();
       }
