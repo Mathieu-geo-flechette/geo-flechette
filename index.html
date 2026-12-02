@@ -57,7 +57,7 @@
         cvUrl: "https://docs.opencv.org/4.x/opencv.js",
         heicUrl: "https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js",
         dbFiles: {
-          france: "bdd_villes.csv",
+          france: "bdd_france.csv",
           lyon: "bdd_lyon.csv"
         },
         zones: {
@@ -1073,18 +1073,21 @@
         if (!nearest) {
           throw friendlyError(
             "Base locale vide",
-            "Aucune ville valide n’a été trouvée dans bdd_villes.csv. Vérifiez les colonnes nom, lat et lon."
+            "Aucun lieu valide n’a été trouvé dans bdd_france.csv. Vérifiez les colonnes nom, latitude et longitude."
           );
         }
 
         const name = nearest.place.nom || nearest.place.name || "Ville inconnue";
         drawLabel(ctx, name, x, y, size);
+        const place = nearest.place;
         renderFranceResult({
           title: name,
-          coordinates,
-          nearest,
-          mapsUrl: googleMapsUrl(`${coordinates.lat},${coordinates.lon}`),
-          //note: "Résultat calculé avec la base locale, sans géocodage réseau."
+          region: place.region,
+          department: place.departement,
+          category: place.categorie,
+          subcategory: place.sous_categorie,
+          comment: place.commentaire,
+          mapsUrl: safeExternalUrl(place.maps) || googleMapsUrl(name)
         });
       }
 
@@ -1130,24 +1133,24 @@
         title.textContent = data.title;
         root.append(title);
 
-        if (data.note) {
+        if (data.comment) {
+          const comment = document.createElement("p");
+          comment.textContent = data.comment;
+          root.append(comment);
+        } else if (data.note) {
           const note = document.createElement("p");
           note.textContent = data.note;
           root.append(note);
         }
 
-        const grid = resultGrid([
-          ["Latitude", data.coordinates.lat.toFixed(6)],
-          ["Longitude", data.coordinates.lon.toFixed(6)],
-          ["Région", data.region || "Non renseignée"],
-          ["Département", data.department || "Non renseigné"]
-        ]);
+        const details = [];
+        if (data.region) details.push(["Région", data.region]);
+        if (data.department) details.push(["Département", data.department]);
+        if (data.category) details.push(["Catégorie", data.category]);
+        if (data.subcategory) details.push(["À découvrir", data.subcategory]);
 
-        if (data.nearest) {
-          grid.append(resultItem("Distance base", `${numberFormat.format(data.nearest.distance)} km`));
-        }
-
-        root.append(grid, primaryLink(data.mapsUrl, "Ouvrir dans Google Maps"));
+        if (details.length) root.append(resultGrid(details));
+        root.append(primaryLink(data.mapsUrl, "Ouvrir dans Google Maps"));
         els.output.replaceChildren(root);
         els.output.classList.add("is-visible");
       }
@@ -2362,8 +2365,13 @@
           nom: cleanText(row.nom ?? row.name ?? row.ville ?? row.city ?? row.lieu ?? ""),
           name: cleanText(row.name ?? row.nom ?? row.ville ?? row.city ?? ""),
           type: cleanText(row.type ?? row.categorie ?? row.category ?? ""),
+          categorie: cleanText(row.categorie ?? row.category ?? row.type ?? ""),
+          sous_categorie: cleanText(row.sous_categorie ?? row.subcategory ?? row.souscategorie ?? ""),
+          region: cleanText(row.region ?? ""),
+          departement: cleanText(row.departement ?? row.department ?? ""),
+          commentaire: cleanText(row.commentaire ?? row.comment ?? row.description ?? ""),
           adresse: cleanText(row.adresse ?? row.address ?? ""),
-          maps: cleanText(row.maps ?? row.google_maps ?? row.googlemap ?? row.url ?? "")
+          maps: cleanText(row.lien_google_maps ?? row.maps ?? row.google_maps ?? row.googlemap ?? row.url ?? "")
         };
       }
 
