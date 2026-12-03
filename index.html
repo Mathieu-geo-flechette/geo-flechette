@@ -22,8 +22,13 @@
 /* Charte couleur : vert pastel sauge + ivoire, claire et sans degrade */
 .guide{background:#f9fbf6;border-color:#d6e1d3}.settings-label strong{background:#e3eee1;color:#58705c}.canvas-shell{background:#2d312e}.result-item{background:#f4f6f0}.secondary-button{background:#fffdf8}.primary-link{background:#78977c}.primary-link:hover{background:#647f68}.corner-dot.is-done{border-color:#adc0ae;background:#edf4eb}.upload-button,.primary-button{box-shadow:0 8px 20px rgba(120,151,124,.16)}
 
-/* Zoom tactile et fond uniforme de la zone photo */
-.canvas-shell{overflow:auto;background:#2d312e;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.canvas-shell.is-empty{background:#2d312e}.empty-state{background:#2d312e}.canvas-shell.is-zoomed{justify-content:flex-start;align-items:flex-start}.canvas-shell.is-zoomed canvas{max-width:none;max-height:none}.canvas-shell canvas{transform-origin:0 0;touch-action:none}
+/* Zoom tactile : cadre fixe, zoom centre sur le pincement, defilement vertical a un doigt */
+.canvas-shell{overflow:hidden;background:#2d312e;overscroll-behavior:contain;position:relative}
+.canvas-shell.is-empty{background:#2d312e}
+.empty-state{background:#2d312e}
+.canvas-shell:not(.is-empty){height:min(68vh,680px)}
+.canvas-shell canvas{transform-origin:0 0;touch-action:pan-y;will-change:transform;max-width:100%;max-height:100%;object-fit:contain}
+@media(max-width:620px){.canvas-shell:not(.is-empty){height:min(64vh,560px)}}
 </style>
 </head>
 <body>
@@ -168,8 +173,14 @@
         pointerIntent: null,
         zoom: 1,
         zoomBase: 1,
+        zoomX: 0,
+        zoomY: 0,
         pinchStartDistance: 0,
         pinchStartZoom: 1,
+        pinchStartX: 0,
+        pinchStartY: 0,
+        pinchContentX: 0,
+        pinchContentY: 0,
         activePointers: new Map(),
         busy: false,
         cvPromise: null,
@@ -846,13 +857,22 @@
 
       function handleCanvasPointerDown(event) {
         if (!isCanvasInteractive()) return;
-        els.canvas.setPointerCapture?.(event.pointerId);
         state.activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
         if (state.activePointers.size === 2) {
+          event.preventDefault();
           const points = Array.from(state.activePointers.values());
+          const centerX = (points[0].x + points[1].x) / 2;
+          const centerY = (points[0].y + points[1].y) / 2;
+          const shellRect = els.canvasShell.getBoundingClientRect();
+          const localX = centerX - shellRect.left;
+          const localY = centerY - shellRect.top;
           state.pinchStartDistance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
           state.pinchStartZoom = state.zoom;
+          state.pinchStartX = state.zoomX;
+          state.pinchStartY = state.zoomY;
+          state.pinchContentX = (localX - state.zoomX) / state.zoom;
+          state.pinchContentY = (localY - state.zoomY) / state.zoom;
           state.pointerIntent = null;
           return;
         }
@@ -874,9 +894,20 @@
         if (state.activePointers.size >= 2 && state.pinchStartDistance > 0) {
           event.preventDefault();
           const points = Array.from(state.activePointers.values()).slice(0, 2);
+          const centerX = (points[0].x + points[1].x) / 2;
+          const centerY = (points[0].y + points[1].y) / 2;
+          const shellRect = els.canvasShell.getBoundingClientRect();
+          const localX = centerX - shellRect.left;
+          const localY = centerY - shellRect.top;
           const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
           const nextZoom = clamp(state.pinchStartZoom * distance / state.pinchStartDistance, 1, 4);
-          applyCanvasZoom(nextZoom);
+
+          // Le point situe entre les doigts reste sous les doigts pendant le zoom.
+          state.zoom = nextZoom;
+          state.zoomX = localX - state.pinchContentX * nextZoom;
+          state.zoomY = localY - state.pinchContentY * nextZoom;
+          clampCanvasTranslation();
+          renderCanvasTransform();
           return;
         }
 
@@ -913,23 +944,29 @@
         if (state.activePointers.size < 2) state.pinchStartDistance = 0;
       }
 
-      function applyCanvasZoom(value) {
-        state.zoom = clamp(value, 1, 4);
-        els.canvas.style.width = `${state.zoom * 100}%`;
-        els.canvas.style.maxWidth = state.zoom > 1 ? "none" : "100%";
-        els.canvas.style.maxHeight = state.zoom > 1 ? "none" : "68vh";
-        els.canvasShell.classList.toggle("is-zoomed", state.zoom > 1.001);
+      function renderCanvasTransform() {
+        els.canvas.style.transform = `translate(${state.zoomX}px, ${state.zoomY}px) scale(${state.zoom})`;
+      }
+
+      function clampCanvasTranslation() {
+        const shellRect = els.canvasShell.getBoundingClientRect();
+        const baseWidth = els.canvas.offsetWidth;
+        const baseHeight = els.canvas.offsetHeight;
+        const scaledWidth = baseWidth * state.zoom;
+        const scaledHeight = baseHeight * state.zoom;
+        const minX = Math.min(0, shellRect.width - scaledWidth);
+        const minY = Math.min(0, shellRect.height - scaledHeight);
+        state.zoomX = clamp(state.zoomX, minX, 0);
+        state.zoomY = clamp(state.zoomY, minY, 0);
       }
 
       function resetCanvasZoom() {
         state.zoom = 1;
+        state.zoomX = 0;
+        state.zoomY = 0;
         state.activePointers.clear();
         state.pinchStartDistance = 0;
-        applyCanvasZoom(1);
-        if (els.canvasShell) {
-          els.canvasShell.scrollLeft = 0;
-          els.canvasShell.scrollTop = 0;
-        }
+        renderCanvasTransform();
       }
 
       function isCanvasInteractive() {
@@ -937,12 +974,16 @@
       }
 
       function canvasPointFromEvent(event) {
-        const rect = els.canvas.getBoundingClientRect();
-        const x = (event.clientX - rect.left) * (els.canvas.width / rect.width);
-        const y = (event.clientY - rect.top) * (els.canvas.height / rect.height);
-        if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > els.canvas.width || y > els.canvas.height) {
-          return null;
-        }
+        const shellRect = els.canvasShell.getBoundingClientRect();
+        const localX = event.clientX - shellRect.left;
+        const localY = event.clientY - shellRect.top;
+        const displayX = (localX - state.zoomX) / state.zoom;
+        const displayY = (localY - state.zoomY) / state.zoom;
+        const baseWidth = els.canvas.offsetWidth;
+        const baseHeight = els.canvas.offsetHeight;
+        const x = displayX * (els.canvas.width / baseWidth);
+        const y = displayY * (els.canvas.height / baseHeight);
+        if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x > els.canvas.width || y > els.canvas.height) return null;
         return { x, y };
       }
 
