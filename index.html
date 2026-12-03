@@ -26,9 +26,10 @@
 .canvas-shell{overflow:hidden;background:#2d312e;overscroll-behavior:contain;position:relative}
 .canvas-shell.is-empty{background:#2d312e}
 .empty-state{background:#2d312e}
-.canvas-shell:not(.is-empty){height:min(68vh,680px)}
-.canvas-shell canvas{transform-origin:0 0;touch-action:pan-y;will-change:transform;max-width:100%;max-height:100%;object-fit:contain}
-@media(max-width:620px){.canvas-shell:not(.is-empty){height:min(64vh,560px)}}
+.canvas-shell:not(.is-empty){height:auto;min-height:0}
+.canvas-shell canvas{transform-origin:0 0;touch-action:pan-y;will-change:transform;max-width:100%;max-height:68vh;object-fit:contain}
+.canvas-shell.is-zoomed{overflow:hidden}
+@media(max-width:620px){.canvas-shell canvas{max-height:64vh}}
 </style>
 </head>
 <body>
@@ -861,6 +862,10 @@
 
         if (state.activePointers.size === 2) {
           event.preventDefault();
+          const shellRectBeforeZoom = els.canvasShell.getBoundingClientRect();
+          els.canvasShell.style.width = `${shellRectBeforeZoom.width}px`;
+          els.canvasShell.style.height = `${shellRectBeforeZoom.height}px`;
+          els.canvasShell.classList.add("is-zoomed");
           const points = Array.from(state.activePointers.values());
           const centerX = (points[0].x + points[1].x) / 2;
           const centerY = (points[0].y + points[1].y) / 2;
@@ -966,6 +971,9 @@
         state.zoomY = 0;
         state.activePointers.clear();
         state.pinchStartDistance = 0;
+        els.canvasShell.classList.remove("is-zoomed");
+        els.canvasShell.style.width = "";
+        els.canvasShell.style.height = "";
         renderCanvasTransform();
       }
 
