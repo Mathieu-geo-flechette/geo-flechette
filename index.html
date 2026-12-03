@@ -21,6 +21,9 @@
 .settings[open] #settingsMapLabel,.settings[open] #settingsResultLabel{display:none}
 /* Charte couleur : vert pastel sauge + ivoire, claire et sans degrade */
 .guide{background:#f9fbf6;border-color:#d6e1d3}.settings-label strong{background:#e3eee1;color:#58705c}.canvas-shell{background:#2d312e}.result-item{background:#f4f6f0}.secondary-button{background:#fffdf8}.primary-link{background:#78977c}.primary-link:hover{background:#647f68}.corner-dot.is-done{border-color:#adc0ae;background:#edf4eb}.upload-button,.primary-button{box-shadow:0 8px 20px rgba(120,151,124,.16)}
+
+/* Zoom tactile et fond uniforme de la zone photo */
+.canvas-shell{overflow:auto;background:#2d312e;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.canvas-shell.is-empty{background:#2d312e}.empty-state{background:#2d312e}.canvas-shell.is-zoomed{justify-content:flex-start;align-items:flex-start}.canvas-shell.is-zoomed canvas{max-width:none;max-height:none}.canvas-shell canvas{transform-origin:0 0;touch-action:none}
 </style>
 </head>
 <body>
@@ -163,6 +166,11 @@
         targetCanvas: document.createElement("canvas"),
         targetSize: { width: 0, height: 0 },
         pointerIntent: null,
+        zoom: 1,
+        zoomBase: 1,
+        pinchStartDistance: 0,
+        pinchStartZoom: 1,
+        activePointers: new Map(),
         busy: false,
         cvPromise: null,
         heicPromise: null,
@@ -735,6 +743,7 @@
         state.clickPoint = null;
         warpTargetFromCorners(ordered);
         state.stage = "impact";
+        resetCanvasZoom();
         drawTarget();
         renderCornerHelp();
         //setStep("Toucher l’impact", "La cible est recadrée. Touchez le centre de l’impact sur la carte affichée.");
@@ -822,6 +831,7 @@
         state.runSerial += 1;
         state.stage = "manualCorners";
         state.targetReady = false;
+        resetCanvasZoom();
         state.clickPoint = null;
         state.manualCorners = [];
         state.targetCanvas.width = 0;
@@ -836,6 +846,17 @@
 
       function handleCanvasPointerDown(event) {
         if (!isCanvasInteractive()) return;
+        els.canvas.setPointerCapture?.(event.pointerId);
+        state.activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+        if (state.activePointers.size === 2) {
+          const points = Array.from(state.activePointers.values());
+          state.pinchStartDistance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+          state.pinchStartZoom = state.zoom;
+          state.pointerIntent = null;
+          return;
+        }
+
         state.pointerIntent = {
           id: event.pointerId,
           x: event.clientX,
@@ -846,34 +867,69 @@
       }
 
       function handleCanvasPointerMove(event) {
+        if (state.activePointers.has(event.pointerId)) {
+          state.activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        }
+
+        if (state.activePointers.size >= 2 && state.pinchStartDistance > 0) {
+          event.preventDefault();
+          const points = Array.from(state.activePointers.values()).slice(0, 2);
+          const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+          const nextZoom = clamp(state.pinchStartZoom * distance / state.pinchStartDistance, 1, 4);
+          applyCanvasZoom(nextZoom);
+          return;
+        }
+
         const intent = state.pointerIntent;
         if (!intent || intent.id !== event.pointerId) return;
-        if (Math.hypot(event.clientX - intent.x, event.clientY - intent.y) > 10) {
-          intent.canceled = true;
-        }
+        if (Math.hypot(event.clientX - intent.x, event.clientY - intent.y) > 10) intent.canceled = true;
       }
 
       function handleCanvasPointerUp(event) {
+        const wasPinching = state.activePointers.size >= 2;
+        state.activePointers.delete(event.pointerId);
+        if (wasPinching) {
+          state.pointerIntent = null;
+          state.pinchStartDistance = 0;
+          return;
+        }
+
         const intent = state.pointerIntent;
         state.pointerIntent = null;
         if (!intent || intent.id !== event.pointerId || intent.canceled) return;
-
         const moved = Math.hypot(event.clientX - intent.x, event.clientY - intent.y);
         const elapsed = performance.now() - intent.time;
         if (moved > 10 || elapsed > 1200 || !isCanvasInteractive()) return;
-
         const point = canvasPointFromEvent(event);
         if (!point) return;
-
-        if (state.stage === "manualCorners") {
-          addManualCorner(point);
-        } else if (state.targetReady) {
-          selectImpact(point);
-        }
+        if (state.stage === "manualCorners") addManualCorner(point);
+        else if (state.targetReady) selectImpact(point);
       }
 
-      function clearPointerIntent() {
+      function clearPointerIntent(event) {
+        if (event && Number.isFinite(event.pointerId)) state.activePointers.delete(event.pointerId);
+        else state.activePointers.clear();
         state.pointerIntent = null;
+        if (state.activePointers.size < 2) state.pinchStartDistance = 0;
+      }
+
+      function applyCanvasZoom(value) {
+        state.zoom = clamp(value, 1, 4);
+        els.canvas.style.width = `${state.zoom * 100}%`;
+        els.canvas.style.maxWidth = state.zoom > 1 ? "none" : "100%";
+        els.canvas.style.maxHeight = state.zoom > 1 ? "none" : "68vh";
+        els.canvasShell.classList.toggle("is-zoomed", state.zoom > 1.001);
+      }
+
+      function resetCanvasZoom() {
+        state.zoom = 1;
+        state.activePointers.clear();
+        state.pinchStartDistance = 0;
+        applyCanvasZoom(1);
+        if (els.canvasShell) {
+          els.canvasShell.scrollLeft = 0;
+          els.canvasShell.scrollTop = 0;
+        }
       }
 
       function isCanvasInteractive() {
@@ -947,6 +1003,7 @@
       }
 
       function resetGame() {
+        resetCanvasZoom();
         state.runSerial += 1;
         state.clickPoint = null;
         state.imageReady = false;
