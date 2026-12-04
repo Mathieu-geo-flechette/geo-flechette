@@ -1367,10 +1367,27 @@
 
       function pointToCoordinates(x, y, width, height, map) {
         const zone = CONFIG.zones[map];
-        return {
-          lon: zone.lonMin + (x / width) * (zone.lonMax - zone.lonMin),
-          lat: zone.latMax - (y / height) * (zone.latMax - zone.latMin)
+        const nx = clamp(x / width, 0, 1);
+        const ny = clamp(y / height, 0, 1);
+
+        // X reste lineaire en longitude dans une projection Mercator.
+        const lon = zone.lonMin + nx * (zone.lonMax - zone.lonMin);
+
+        // Y doit etre interpole dans l'espace Mercator, pas directement en latitude.
+        // Le haut de l'image correspond a latMax et le bas a latMin.
+        const mercatorY = (latitude) => {
+          const phi = clamp(latitude, -85.05112878, 85.05112878) * Math.PI / 180;
+          return Math.log(Math.tan(Math.PI / 4 + phi / 2));
         };
+        const latitudeFromMercatorY = (mercY) =>
+          (2 * Math.atan(Math.exp(mercY)) - Math.PI / 2) * 180 / Math.PI;
+
+        const mercTop = mercatorY(zone.latMax);
+        const mercBottom = mercatorY(zone.latMin);
+        const mercY = mercTop + ny * (mercBottom - mercTop);
+        const lat = latitudeFromMercatorY(mercY);
+
+        return { lon, lat };
       }
 
       function drawImpact(context, x, y, size) {
