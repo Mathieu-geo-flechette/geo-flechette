@@ -1381,14 +1381,7 @@
         const mercTop = mercatorY(zone.latMax);
         const mercBottom = mercatorY(zone.latMin);
         const mercY = mercTop + ny * (mercBottom - mercTop);
-        const latMercator = latitudeFromMercatorY(mercY);
-
-        // Calibration affine de la carte France, issue des points de controle
-        // Toulouse, Lille, Lorient et Grenoble.
-        // Elle corrige le biais vertical residuel apres conversion Mercator.
-        const lat = map === "france"
-          ? 1.01881903 * latMercator - 1.11093529
-          : latMercator;
+        const lat = latitudeFromMercatorY(mercY);
 
         return { lon, lat };
       }
