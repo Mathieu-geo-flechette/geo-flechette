@@ -27,8 +27,8 @@
 .canvas-shell.is-empty{background:#2d312e}
 .empty-state{background:#2d312e}
 .canvas-shell:not(.is-empty){height:auto;min-height:0}
-.canvas-shell canvas{transform-origin:0 0;touch-action:pan-y;will-change:transform;max-width:100%;max-height:68vh;object-fit:contain}
-.canvas-shell.is-zoomed{overflow:hidden}.canvas-shell.is-pinching,.canvas-shell.is-pinching canvas{touch-action:none!important;overscroll-behavior:none}
+.canvas-shell canvas{transform-origin:0 0;touch-action:none;will-change:transform;max-width:100%;max-height:68vh;object-fit:contain}
+.canvas-shell.is-zoomed{overflow:hidden}.canvas-shell,.canvas-shell canvas{touch-action:none!important}.canvas-shell.is-pinching{overscroll-behavior:none}
 @media(max-width:620px){.canvas-shell canvas{max-height:64vh}}
 </style>
 </head>
@@ -182,6 +182,8 @@
         pinchStartY: 0,
         pinchContentX: 0,
         pinchContentY: 0,
+        singleTouchStartY: 0,
+        singleTouchScrollY: 0,
         activePointers: new Map(),
         busy: false,
         cvPromise: null,
@@ -213,6 +215,7 @@
         els.canvas.addEventListener("pointermove", handleCanvasPointerMove);
         els.canvas.addEventListener("pointerup", handleCanvasPointerUp);
         els.canvas.addEventListener("pointercancel", clearPointerIntent);
+        els.canvas.addEventListener("touchmove", (event) => event.preventDefault(), { passive: false });
         els.manualFrameBtn.addEventListener("click", () => startManualCorners("Saisie des coins", "Touchez les 4 coins extérieurs de la cible, dans n’importe quel ordre."));
         els.retryBtn.addEventListener("click", retryImpact);
         els.retakePhotoBtn.addEventListener("click", () => els.fileInput.click());
@@ -859,6 +862,11 @@
       function handleCanvasPointerDown(event) {
         if (!isCanvasInteractive()) return;
         state.activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        els.canvas.setPointerCapture?.(event.pointerId);
+        if (state.activePointers.size === 1) {
+          state.singleTouchStartY = event.clientY;
+          state.singleTouchScrollY = window.scrollY;
+        }
 
         if (state.activePointers.size === 2) {
           event.preventDefault();
@@ -922,7 +930,12 @@
 
         const intent = state.pointerIntent;
         if (!intent || intent.id !== event.pointerId) return;
-        if (Math.hypot(event.clientX - intent.x, event.clientY - intent.y) > 10) intent.canceled = true;
+        const moved = Math.hypot(event.clientX - intent.x, event.clientY - intent.y);
+        if (moved > 10) {
+          intent.canceled = true;
+          // Un doigt sur l'image conserve le comportement naturel de défilement vertical.
+          window.scrollTo(window.scrollX, state.singleTouchScrollY + (state.singleTouchStartY - event.clientY));
+        }
       }
 
       function handleCanvasPointerUp(event) {
