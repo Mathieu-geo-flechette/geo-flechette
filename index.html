@@ -27,8 +27,8 @@
 .canvas-shell.is-empty{background:#2d312e}
 .empty-state{background:#2d312e}
 .canvas-shell:not(.is-empty){height:auto;min-height:0}
-.canvas-shell canvas{transform-origin:0 0;touch-action:none;will-change:transform;max-width:100%;max-height:68vh;object-fit:contain}
-.canvas-shell.is-zoomed{overflow:hidden}.canvas-shell,.canvas-shell canvas{touch-action:none!important}.canvas-shell.is-pinching{overscroll-behavior:none}
+.canvas-shell canvas{transform-origin:0 0;touch-action:pan-y;will-change:transform;max-width:100%;max-height:68vh;object-fit:contain}
+.canvas-shell.is-zoomed{overflow:hidden}.canvas-shell,.canvas-shell canvas{touch-action:pan-y}.canvas-shell.is-pinching,.canvas-shell.is-pinching canvas{touch-action:none!important;overscroll-behavior:none}
 @media(max-width:620px){.canvas-shell canvas{max-height:64vh}}
 </style>
 </head>
@@ -215,7 +215,11 @@
         els.canvas.addEventListener("pointermove", handleCanvasPointerMove);
         els.canvas.addEventListener("pointerup", handleCanvasPointerUp);
         els.canvas.addEventListener("pointercancel", clearPointerIntent);
-        els.canvas.addEventListener("touchmove", (event) => event.preventDefault(), { passive: false });
+        els.canvas.addEventListener("touchmove", (event) => {
+          if (state.activePointers.size >= 2 || els.canvasShell.classList.contains("is-pinching")) {
+            event.preventDefault();
+          }
+        }, { passive: false });
         els.manualFrameBtn.addEventListener("click", () => startManualCorners("Saisie des coins", "Touchez les 4 coins extérieurs de la cible, dans n’importe quel ordre."));
         els.retryBtn.addEventListener("click", retryImpact);
         els.retakePhotoBtn.addEventListener("click", () => els.fileInput.click());
