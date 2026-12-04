@@ -28,7 +28,7 @@
 .empty-state{background:#2d312e}
 .canvas-shell:not(.is-empty){height:auto;min-height:0}
 .canvas-shell canvas{transform-origin:0 0;touch-action:pan-y;will-change:transform;max-width:100%;max-height:68vh;object-fit:contain}
-.canvas-shell.is-zoomed{overflow:hidden}
+.canvas-shell.is-zoomed{overflow:hidden}.canvas-shell.is-pinching,.canvas-shell.is-pinching canvas{touch-action:none!important;overscroll-behavior:none}
 @media(max-width:620px){.canvas-shell canvas{max-height:64vh}}
 </style>
 </head>
@@ -865,7 +865,8 @@
           const shellRectBeforeZoom = els.canvasShell.getBoundingClientRect();
           els.canvasShell.style.width = `${shellRectBeforeZoom.width}px`;
           els.canvasShell.style.height = `${shellRectBeforeZoom.height}px`;
-          els.canvasShell.classList.add("is-zoomed");
+          els.canvasShell.classList.add("is-zoomed", "is-pinching");
+          state.pinchPageScrollY = window.scrollY;
           const points = Array.from(state.activePointers.values());
           const centerX = (points[0].x + points[1].x) / 2;
           const centerY = (points[0].y + points[1].y) / 2;
@@ -898,6 +899,9 @@
 
         if (state.activePointers.size >= 2 && state.pinchStartDistance > 0) {
           event.preventDefault();
+          if (Number.isFinite(state.pinchPageScrollY) && Math.abs(window.scrollY - state.pinchPageScrollY) > 1) {
+            window.scrollTo(window.scrollX, state.pinchPageScrollY);
+          }
           const points = Array.from(state.activePointers.values()).slice(0, 2);
           const centerX = (points[0].x + points[1].x) / 2;
           const centerY = (points[0].y + points[1].y) / 2;
@@ -927,6 +931,8 @@
         if (wasPinching) {
           state.pointerIntent = null;
           state.pinchStartDistance = 0;
+          els.canvasShell.classList.remove("is-pinching");
+          state.pinchPageScrollY = null;
           return;
         }
 
@@ -971,7 +977,8 @@
         state.zoomY = 0;
         state.activePointers.clear();
         state.pinchStartDistance = 0;
-        els.canvasShell.classList.remove("is-zoomed");
+        els.canvasShell.classList.remove("is-zoomed", "is-pinching");
+        state.pinchPageScrollY = null;
         els.canvasShell.style.width = "";
         els.canvasShell.style.height = "";
         renderCanvasTransform();
@@ -1032,6 +1039,7 @@
 
 
         state.stage = "result";
+        resetCanvasZoom();
         drawTarget();
 
         runAnalysis();
