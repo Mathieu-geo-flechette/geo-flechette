@@ -1381,7 +1381,7 @@
         const mercTop = mercatorY(zone.latMax);
         const mercBottom = mercatorY(zone.latMin);
         const mercY = mercTop + ny * (mercBottom - mercTop);
-        const lat = latitudeFromMercatorY(mercY);
+        const lat = latitudeFromMercatorY(mercY) + 0.34;
 
         return { lon, lat };
       }
