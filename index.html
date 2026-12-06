@@ -31,8 +31,8 @@
 .canvas-shell.is-zoomed{overflow:hidden}.canvas-shell,.canvas-shell canvas{touch-action:pan-y}.canvas-shell.is-pinching,.canvas-shell.is-pinching canvas{touch-action:none!important;overscroll-behavior:none}
 @media(max-width:620px){.canvas-shell canvas{max-height:64vh}}
 
-/* Selecteur direct du mode de jeu */
-.mode-picker summary{min-height:48px}.mode-picker .settings-label strong{font-size:.86rem;background:transparent;color:var(--text);padding:0;font-weight:760}.mode-picker[open] .settings-mode-label{display:inline}.mode-picker[open] .settings-toggle-text{font-size:0}.mode-picker[open] .settings-toggle-text:after{content:"Fermer";font-size:.76rem}.mode-panel{border-top:1px solid var(--line);padding:12px;display:grid;gap:14px}.mode-section{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start}.mode-section-title{margin:11px 0 0;color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}.mode-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mode-choices-lyon{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-choice{min-height:50px;justify-content:flex-start;text-align:left;padding:8px 10px;gap:8px;background:var(--surface);font-weight:650}.mode-choice span:not(.mode-dot){display:grid;gap:2px}.mode-choice small{display:block;color:var(--muted);font-size:.7rem;font-weight:500;line-height:1.15}.mode-dot{flex:0 0 auto;width:10px;height:10px;border:1.5px solid #aeb8ad;border-radius:50%;background:transparent}.mode-choice[aria-pressed=true]{border-color:#a9bba8;background:#f0f5ed;color:var(--accent2)}.mode-choice[aria-pressed=true] .mode-dot{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 2px #f0f5ed}.mode-choice:disabled{opacity:.45}@media(max-width:620px){.mode-panel{padding:10px;gap:12px}.mode-section{grid-template-columns:1fr;gap:6px}.mode-section-title{margin:0 0 1px 2px}.mode-choice{min-height:48px;padding:7px 9px}.mode-choice small{font-size:.68rem}}
+/* Selecteur evolutif : cartes et options sur deux bandes horizontales */
+.scalable-picker summary{min-height:48px}.scalable-picker .settings-label strong{font-size:.86rem;background:transparent;color:var(--text);padding:0;font-weight:760}.scalable-picker[open] .settings-toggle-text{font-size:0}.scalable-picker[open] .settings-toggle-text:after{content:"Fermer";font-size:.76rem}.scalable-panel{border-top:1px solid var(--line);padding:11px 12px 12px;display:grid;gap:11px}.picker-row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:9px;align-items:center}.picker-label{margin:0;color:var(--muted);font-size:.7rem;letter-spacing:.07em;text-transform:uppercase}.choice-strip{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 1px 3px;overscroll-behavior-x:contain}.choice-strip::-webkit-scrollbar{display:none}.choice-chip{flex:0 0 auto;min-height:38px;padding:7px 12px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:.79rem;font-weight:720;white-space:nowrap}.choice-chip[aria-pressed=true]{background:#e3eee1;border-color:#b9cbb8;color:#4f6652}.choice-chip:disabled{opacity:.45}@media(max-width:620px){.scalable-panel{padding:10px}.picker-row{grid-template-columns:1fr;gap:5px}.picker-label{margin-left:2px}.choice-chip{min-height:40px;padding:7px 12px}}
 </style>
 </head>
 <body>
@@ -40,11 +40,11 @@
 <div class="brand"><div aria-hidden="true" class="brand-mark">🎯</div><div><h1>Geo Fléchette</h1><p>Lancez, photographiez, découvrez votre destination.</p></div></div>
 </header>
 <main class="app-shell">
-<details class="settings mode-picker">
-<summary><span class="settings-label"><strong id="settingsModeLabel">France · Ville à découvrir</strong></span><span class="settings-toggle" aria-hidden="true"><span class="settings-toggle-text">Changer</span><span class="settings-chevron">⌄</span></span></summary>
-<div class="mode-panel" id="modePanel" aria-label="Choisir un mode de jeu">
-<section class="mode-section"><h2 class="mode-section-title">France</h2><div class="mode-choices"><button class="mode-choice" type="button" data-mode-map="france" data-mode-result="database"><span class="mode-dot" aria-hidden="true"></span><span><strong>Ville à découvrir</strong><small>Un lieu de la sélection Geo Fléchette</small></span></button><button class="mode-choice" type="button" data-mode-map="france" data-mode-result="real"><span class="mode-dot" aria-hidden="true"></span><span><strong>Ville touchée</strong><small>La position réelle de votre impact</small></span></button></div></section>
-<section class="mode-section"><h2 class="mode-section-title">Lyon</h2><div class="mode-choices mode-choices-lyon"><button class="mode-choice" type="button" data-mode-map="lyon" data-mode-result="all"><span class="mode-dot" aria-hidden="true"></span><strong>Tous les lieux</strong></button><button class="mode-choice" type="button" data-mode-map="lyon" data-mode-result="bar"><span class="mode-dot" aria-hidden="true"></span><strong>Bars</strong></button><button class="mode-choice" type="button" data-mode-map="lyon" data-mode-result="restaurant"><span class="mode-dot" aria-hidden="true"></span><strong>Restaurants</strong></button><button class="mode-choice" type="button" data-mode-map="lyon" data-mode-result="activite"><span class="mode-dot" aria-hidden="true"></span><strong>Activités</strong></button></div></section>
+<details class="settings scalable-picker">
+<summary><span class="settings-label"><strong id="settingsModeLabel">France · Ville à découvrir</strong></span><span class="settings-toggle" aria-hidden="true"><span class="settings-toggle-text">Modifier</span><span class="settings-chevron">⌄</span></span></summary>
+<div class="scalable-panel">
+  <section class="picker-row"><h2 class="picker-label">Carte</h2><div id="mapChoiceStrip" class="choice-strip" aria-label="Choisir une carte"></div></section>
+  <section class="picker-row"><h2 class="picker-label">À découvrir</h2><div id="resultChoiceStrip" class="choice-strip" aria-label="Choisir le type de résultat"></div></section>
 </div>
 </details>
 <section aria-live="polite" class="guide"><div class="guide-step" id="guideStep">1</div><div class="guide-copy"><h2 id="guideTitle">Prenez la cible en photo</h2><p id="guideText">Cadrez toute la cible : les 4 repères noirs doivent être entièrement visibles.</p></div></section>
@@ -105,9 +105,10 @@
         resetBtn: document.getElementById("resetBtn"),
         output: document.getElementById("output"),
         optionsPanel: document.getElementById("optionsPanel"),
-        modePicker: document.querySelector(".mode-picker"),
+        scalablePicker: document.querySelector(".scalable-picker"),
         settingsModeLabel: document.getElementById("settingsModeLabel"),
-        modeButtons: Array.from(document.querySelectorAll("[data-mode-map]")),
+        mapChoiceStrip: document.getElementById("mapChoiceStrip"),
+        resultChoiceStrip: document.getElementById("resultChoiceStrip"),
           guideStep: document.getElementById("guideStep"),
           guideTitle: document.getElementById("guideTitle"),
           guideText: document.getElementById("guideText"),
@@ -231,9 +232,7 @@
         els.retakePhotoBtn.addEventListener("click", () => els.fileInput.click());
         els.resetBtn.addEventListener("click", resetGame);
 
-        for (const button of els.modeButtons) {
-          button.addEventListener("click", () => selectGameMode(button));
-        }
+
 
         window.addEventListener("beforeunload", () => {
           disposeImage();
@@ -255,7 +254,6 @@
           button.setAttribute("aria-pressed", String(isCurrent));
           button.disabled = state.busy;
         }
-        updateSettingsSummary();
         updateGuide();
       }
 
@@ -331,53 +329,89 @@
         syncControls();
       }
 
-      function modeLabel() {
-        if (state.currentMap === "france") {
-          return state.resultMode === "database" ? "France · Ville à découvrir" : "France · Ville touchée";
+      const GAME_MODES = {
+        france: {
+          label: "France",
+          modes: [
+            { id: "database", label: "Ville à découvrir" },
+            { id: "real", label: "Ville touchée" }
+          ]
+        },
+        lyon: {
+          label: "Lyon",
+          modes: [
+            { id: "all", label: "Tout" },
+            { id: "bar", label: "Bars" },
+            { id: "restaurant", label: "Restaurants" },
+            { id: "activite", label: "Activités" }
+          ]
         }
-        const labels = { all: "Tous les lieux", bar: "Bars", restaurant: "Restaurants", activite: "Activités" };
-        return `Lyon · ${labels[state.lyonMode] || "Tous les lieux"}`;
+      };
+
+      function activeModeId() {
+        return state.currentMap === "france" ? state.resultMode : state.lyonMode;
+      }
+
+      function modeLabel(map = state.currentMap, mode = activeModeId()) {
+        const config = GAME_MODES[map];
+        const selected = config?.modes.find((item) => item.id === mode);
+        return `${config?.label || map} · ${selected?.label || mode}`;
       }
 
       function updateSettingsSummary() {
         if (els.settingsModeLabel) els.settingsModeLabel.textContent = modeLabel();
-        for (const button of els.modeButtons) {
-          const map = button.dataset.modeMap;
-          const result = button.dataset.modeResult;
-          const selected = map === state.currentMap && (map === "france" ? result === state.resultMode : result === state.lyonMode);
-          button.setAttribute("aria-pressed", String(selected));
-          button.disabled = state.busy;
-        }
       }
 
-      function selectGameMode(button) {
-        if (!button || state.busy) return;
-        const map = button.dataset.modeMap;
-        const result = button.dataset.modeResult;
-        const mapChanged = map !== state.currentMap;
-        const resultChanged = map === "france" ? result !== state.resultMode : result !== state.lyonMode;
-        if (!mapChanged && !resultChanged) {
-          if (els.modePicker) els.modePicker.open = false;
-          return;
-        }
-        state.currentMap = map;
-        if (map === "france") state.resultMode = result;
-        else state.lyonMode = result;
-        state.runSerial += 1;
-        loadDatabase(map).catch(() => { });
-        if (state.targetReady) {
-          state.clickPoint = null;
-          drawTarget();
-          showMessage("info", "Mode modifié", "Touchez l’impact pour obtenir un nouveau résultat.");
-        } else if (state.imageReady) {
-          drawOriginalPhoto();
-        }
-        updateSettingsSummary();
-        syncControls();
-        if (els.modePicker) els.modePicker.open = false;
+      function makeChoiceChip(label, selected, onClick) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice-chip";
+        button.textContent = label;
+        button.setAttribute("aria-pressed", String(selected));
+        button.disabled = state.busy;
+        button.addEventListener("click", onClick);
+        return button;
       }
 
       function renderOptions() {
+        if (!els.mapChoiceStrip || !els.resultChoiceStrip) return;
+        els.mapChoiceStrip.replaceChildren();
+        els.resultChoiceStrip.replaceChildren();
+
+        for (const [mapId, config] of Object.entries(GAME_MODES)) {
+          els.mapChoiceStrip.append(makeChoiceChip(config.label, mapId === state.currentMap, () => {
+            if (mapId === state.currentMap) return;
+            state.currentMap = mapId;
+            const available = GAME_MODES[mapId].modes;
+            if (mapId === "france") {
+              if (!available.some((item) => item.id === state.resultMode)) state.resultMode = available[0].id;
+            } else {
+              if (!available.some((item) => item.id === state.lyonMode)) state.lyonMode = available[0].id;
+            }
+            state.runSerial += 1;
+            loadDatabase(mapId).catch(() => { });
+            if (state.targetReady) {
+              state.clickPoint = null;
+              drawTarget();
+            } else if (state.imageReady) {
+              drawOriginalPhoto();
+            }
+            renderOptions();
+            syncControls();
+          }));
+        }
+
+        const currentConfig = GAME_MODES[state.currentMap];
+        const currentMode = activeModeId();
+        for (const mode of currentConfig.modes) {
+          els.resultChoiceStrip.append(makeChoiceChip(mode.label, mode.id === currentMode, () => {
+            if (state.currentMap === "france") state.resultMode = mode.id;
+            else state.lyonMode = mode.id;
+            updateSettingsSummary();
+            renderOptions();
+            if (state.targetReady && state.clickPoint) runAnalysis();
+          }));
+        }
         updateSettingsSummary();
       }
 
