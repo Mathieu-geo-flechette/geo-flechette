@@ -44,6 +44,12 @@
 .result-choice-copy{display:grid;gap:2px}.result-choice-copy strong{font-size:.76rem}.result-choice-copy small{display:block;font-size:.64rem;font-weight:500;color:var(--muted);line-height:1.15;white-space:normal;max-width:180px}
 .settings summary{white-space:nowrap}.settings-label{overflow:hidden}.settings-label strong{flex:0 0 auto}.settings-toggle{flex:0 0 auto}
 @media(max-width:620px){.settings-grid{grid-template-columns:1fr}.settings-grid .control-group:first-child{min-width:0}.settings-grid .control-group{padding:9px 10px}.settings-grid .segmented{display:flex}.settings-grid .segment{min-height:34px;height:34px;padding:5px 12px}.result-buttons{gap:5px}.result-choice{min-height:35px;padding:5px 8px}.result-choice-copy small{max-width:145px}.settings summary{padding:0 10px;gap:6px}.settings-label{gap:4px}.settings-label strong{font-size:.68rem;padding:2px 5px}.settings-toggle{font-size:.7rem;gap:3px}.settings-toggle-text{font-size:.7rem}}
+
+/* Ajustement compact : label Carte + choix sur une ligne, Lyon 4 choix sur une ligne */
+.settings-grid .control-group:first-child{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:9px}.settings-grid .control-group:first-child .control-title{margin:0;white-space:nowrap}.settings-grid .control-group:first-child .segmented{justify-content:flex-start}.settings-grid .control-group:first-child .segment{min-width:64px}.result-buttons.is-lyon{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.result-buttons.is-lyon .result-choice{min-width:0;justify-content:center;text-align:center;padding:6px 4px;white-space:nowrap}.result-buttons.is-lyon .result-choice-copy strong{font-size:.7rem}.result-buttons.is-lyon .result-choice-copy small{display:none}@media(max-width:620px){.settings-grid .control-group:first-child{grid-template-columns:auto 1fr;gap:8px}.settings-grid .control-group:first-child .segmented{display:flex}.settings-grid .control-group:first-child .segment{min-width:60px;padding:5px 9px}.result-buttons.is-lyon{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.result-buttons.is-lyon .result-choice{padding:5px 2px}.result-buttons.is-lyon .result-choice-copy strong{font-size:.65rem;letter-spacing:-.01em}}
+
+/* Bandeau ferme encore plus sobre */
+.settings-label{font-size:.92em}.settings-toggle{gap:0}.settings-chevron{display:none!important}
 </style>
 </head>
 <body>
@@ -52,7 +58,7 @@
 </header>
 <main class="app-shell">
 <details class="settings">
-<summary><span class="settings-label">Options de cartes <strong id="settingsMapLabel">France</strong><strong id="settingsResultLabel" class="result-chip">Ville à découvrir</strong></span><span class="settings-toggle" aria-hidden="true"><span class="settings-toggle-text">Modifier</span><span class="settings-chevron">⌄</span></span></summary>
+<summary><span class="settings-label">Options de cartes <strong id="settingsMapLabel">France</strong><strong id="settingsResultLabel" class="result-chip">Ville à découvrir</strong></span><span class="settings-toggle" aria-hidden="true"><span class="settings-toggle-text">Modifier</span></span></summary>
 <div class="settings-grid">
 <section aria-label="Choix de la carte" class="control-group"><h2 class="control-title">Carte</h2><div aria-label="Choix de la carte" class="segmented" role="group"><button aria-pressed="true" class="segment" data-map="france" type="button">France</button><button aria-pressed="false" class="segment" data-map="lyon" type="button">Lyon</button></div></section>
 <section aria-label="Options de résultat" class="control-group" id="optionsPanel"></section>
@@ -363,6 +369,7 @@
 
         const choices = document.createElement("div");
         choices.className = "result-buttons";
+        if (state.currentMap === "lyon") choices.classList.add("is-lyon");
 
         const definitions = state.currentMap === "france"
           ? [
@@ -370,10 +377,10 @@
               { id: "real", label: "Ville touchée", detail: "La position réelle de votre impact" }
             ]
           : [
-              { id: "all", label: "Tout", detail: "Tous les lieux de la sélection" },
-              { id: "bar", label: "Bars", detail: "Bars et lieux pour boire un verre" },
-              { id: "restaurant", label: "Restaurants", detail: "Adresses où manger" },
-              { id: "activite", label: "Activités", detail: "Sorties et lieux à découvrir" }
+              { id: "all", label: "Tout", detail: "" },
+              { id: "bar", label: "Bars", detail: "" },
+              { id: "restaurant", label: "Restaurants", detail: "" },
+              { id: "activite", label: "Activités", detail: "" }
             ];
 
         const currentValue = state.currentMap === "france" ? state.resultMode : state.lyonMode;
@@ -387,9 +394,12 @@
           copy.className = "result-choice-copy";
           const label = document.createElement("strong");
           label.textContent = choice.label;
-          const detail = document.createElement("small");
-          detail.textContent = choice.detail;
-          copy.append(label, detail);
+          copy.append(label);
+          if (choice.detail) {
+            const detail = document.createElement("small");
+            detail.textContent = choice.detail;
+            copy.append(detail);
+          }
           button.append(copy);
 
           button.addEventListener("click", () => {
