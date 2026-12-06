@@ -17,7 +17,7 @@
 @media(max-width:620px){.app-header{padding-top:13px}.app-header p{display:none}.brand-mark{width:38px;height:38px}.app-shell{padding:0 10px 18px;gap:9px}.settings-grid{grid-template-columns:1fr}.control-group+.control-group{border-left:0;border-top:1px solid var(--line)}.guide{position:sticky;top:6px;z-index:8;padding:10px 12px;box-shadow:0 6px 20px rgba(79,57,37,.10)}.canvas-shell.is-empty{min-height:56vh}.canvas-shell canvas{max-height:64vh}.panel-header{min-height:45px;padding:9px 11px}.action-panel{position:sticky;bottom:6px;z-index:9;background:rgba(255,253,248,.96);backdrop-filter:blur(10px)}.quick-actions{flex:1}.quick-actions button{flex:1}.result-grid{grid-template-columns:1fr}.result-panel{padding:14px}.tools-body{right:0}}
 .action-panel{min-height:66px;max-height:66px;padding:9px 10px;overflow:hidden}.action-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;flex-wrap:nowrap}.action-strip button{min-width:0;min-height:46px;height:46px;padding:7px 7px;font-size:.8rem;line-height:1.05;white-space:normal;text-align:center}.action-strip button[hidden],#retryBtn{display:none!important}.tools{display:none!important}@media(max-width:620px){.action-panel{min-height:62px;max-height:62px;padding:7px}.action-strip{gap:5px}.action-strip button{min-height:46px;height:46px;padding:5px 3px;font-size:.71rem;letter-spacing:-.015em}.action-strip .danger-button{font-size:.69rem}}@media(max-width:380px){.action-strip button{font-size:.74rem;padding:5px 3px}}
 /* Options de jeu : commande depliable plus explicite sans augmenter sa hauteur */
-.settings summary{gap:10px}.settings-label{display:flex;align-items:center;gap:5px;min-width:0}.settings-label strong{font-size:.74rem;font-weight:750;color:var(--accent);background:#dfeadd;padding:3px 7px;border-radius:999px;white-space:nowrap}.settings-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:.76rem;font-weight:800;white-space:nowrap}.settings-chevron{display:grid;place-items:center;width:20px;height:20px;border:1px solid #caa996;border-radius:50%;font-size:.8rem;line-height:1;transition:transform .16s ease}.settings summary:after{content:none}.settings[open] .settings-chevron{transform:rotate(180deg)}.settings[open] .settings-toggle-text{font-size:0}.settings[open] .settings-toggle-text:after{content:"Réduire";font-size:.76rem}
+.settings summary{gap:10px}.settings-label{display:flex;align-items:center;gap:5px;min-width:0}.settings-label strong{font-size:.74rem;font-weight:750;color:var(--accent);background:#dfeadd;padding:3px 7px;border-radius:999px;white-space:nowrap}.settings-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:.76rem;font-weight:800;white-space:nowrap}.settings-chevron{display:grid;place-items:center;width:20px;height:20px;border:1px solid #caa996;border-radius:50%;font-size:.8rem;line-height:1;transition:transform .16s ease}.settings summary:after{content:none}.settings[open] .settings-chevron{transform:rotate(180deg)}.settings[open] .settings-toggle-text{font-size:0}.settings[open] .settings-toggle-text:after{content:"Fermer";font-size:.76rem}
 .settings[open] #settingsMapLabel,.settings[open] #settingsResultLabel{display:none}
 /* Charte couleur : vert pastel sauge + ivoire, claire et sans degrade */
 .guide{background:#f9fbf6;border-color:#d6e1d3}.settings-label strong{background:#e3eee1;color:#58705c}.canvas-shell{background:#2d312e}.result-item{background:#f4f6f0}.secondary-button{background:#fffdf8}.primary-link{background:#78977c}.primary-link:hover{background:#647f68}.corner-dot.is-done{border-color:#adc0ae;background:#edf4eb}.upload-button,.primary-button{box-shadow:0 8px 20px rgba(120,151,124,.16)}
@@ -31,8 +31,19 @@
 .canvas-shell.is-zoomed{overflow:hidden}.canvas-shell,.canvas-shell canvas{touch-action:pan-y}.canvas-shell.is-pinching,.canvas-shell.is-pinching canvas{touch-action:none!important;overscroll-behavior:none}
 @media(max-width:620px){.canvas-shell canvas{max-height:64vh}}
 
-/* Selecteur evolutif : cartes et options sur deux bandes horizontales */
-.scalable-picker summary{min-height:48px}.scalable-picker .settings-label strong{font-size:.86rem;background:transparent;color:var(--text);padding:0;font-weight:760}.scalable-picker[open] .settings-toggle-text{font-size:0}.scalable-picker[open] .settings-toggle-text:after{content:"Fermer";font-size:.76rem}.scalable-panel{border-top:1px solid var(--line);padding:11px 12px 12px;display:grid;gap:11px}.picker-row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:9px;align-items:center}.picker-label{margin:0;color:var(--muted);font-size:.7rem;letter-spacing:.07em;text-transform:uppercase}.choice-strip{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px 1px 3px;overscroll-behavior-x:contain}.choice-strip::-webkit-scrollbar{display:none}.choice-chip{flex:0 0 auto;min-height:38px;padding:7px 12px;border-radius:11px;background:var(--surface);border:1px solid var(--line);font-size:.79rem;font-weight:720;white-space:nowrap}.choice-chip[aria-pressed=true]{background:#e3eee1;border-color:#b9cbb8;color:#4f6652}.choice-chip:disabled{opacity:.45}@media(max-width:620px){.scalable-panel{padding:10px}.picker-row{grid-template-columns:1fr;gap:5px}.picker-label{margin-left:2px}.choice-chip{min-height:40px;padding:7px 12px}}
+/* Options de cartes : compactes, lisibles, sans liste deroulante */
+.settings-grid{grid-template-columns:auto minmax(0,1fr)}
+.settings-grid .control-group:first-child{min-width:180px}
+.settings-grid .control-group{padding:11px 12px}
+.settings-grid .control-title{margin:0 0 6px;font-size:.72rem}
+.settings-grid .segmented{display:flex;gap:6px}
+.settings-grid .segment{min-height:36px;height:36px;padding:6px 12px;font-size:.78rem;flex:0 0 auto}
+.result-buttons{display:flex;flex-wrap:wrap;gap:6px}
+.result-choice{min-height:36px;height:auto;padding:6px 10px;display:flex;align-items:center;gap:7px;text-align:left;font-size:.76rem;line-height:1.05;background:var(--surface)}
+.result-choice[aria-pressed=true]{border-color:#a9bba8;background:#e3eee1;color:var(--accent2)}
+.result-choice-copy{display:grid;gap:2px}.result-choice-copy strong{font-size:.76rem}.result-choice-copy small{display:block;font-size:.64rem;font-weight:500;color:var(--muted);line-height:1.15;white-space:normal;max-width:180px}
+.settings summary{white-space:nowrap}.settings-label{overflow:hidden}.settings-label strong{flex:0 0 auto}.settings-toggle{flex:0 0 auto}
+@media(max-width:620px){.settings-grid{grid-template-columns:1fr}.settings-grid .control-group:first-child{min-width:0}.settings-grid .control-group{padding:9px 10px}.settings-grid .segmented{display:flex}.settings-grid .segment{min-height:34px;height:34px;padding:5px 12px}.result-buttons{gap:5px}.result-choice{min-height:35px;padding:5px 8px}.result-choice-copy small{max-width:145px}.settings summary{padding:0 10px;gap:6px}.settings-label{gap:4px}.settings-label strong{font-size:.68rem;padding:2px 5px}.settings-toggle{font-size:.7rem;gap:3px}.settings-toggle-text{font-size:.7rem}}
 </style>
 </head>
 <body>
@@ -40,11 +51,11 @@
 <div class="brand"><div aria-hidden="true" class="brand-mark">🎯</div><div><h1>Geo Fléchette</h1><p>Lancez, photographiez, découvrez votre destination.</p></div></div>
 </header>
 <main class="app-shell">
-<details class="settings scalable-picker">
-<summary><span class="settings-label"><strong id="settingsModeLabel">France · Ville à découvrir</strong></span><span class="settings-toggle" aria-hidden="true"><span class="settings-toggle-text">Modifier</span><span class="settings-chevron">⌄</span></span></summary>
-<div class="scalable-panel">
-  <section class="picker-row"><h2 class="picker-label">Carte</h2><div id="mapChoiceStrip" class="choice-strip" aria-label="Choisir une carte"></div></section>
-  <section class="picker-row"><h2 class="picker-label">À découvrir</h2><div id="resultChoiceStrip" class="choice-strip" aria-label="Choisir le type de résultat"></div></section>
+<details class="settings">
+<summary><span class="settings-label">Options de cartes <strong id="settingsMapLabel">France</strong><strong id="settingsResultLabel" class="result-chip">Ville à découvrir</strong></span><span class="settings-toggle" aria-hidden="true"><span class="settings-toggle-text">Modifier</span><span class="settings-chevron">⌄</span></span></summary>
+<div class="settings-grid">
+<section aria-label="Choix de la carte" class="control-group"><h2 class="control-title">Carte</h2><div aria-label="Choix de la carte" class="segmented" role="group"><button aria-pressed="true" class="segment" data-map="france" type="button">France</button><button aria-pressed="false" class="segment" data-map="lyon" type="button">Lyon</button></div></section>
+<section aria-label="Options de résultat" class="control-group" id="optionsPanel"></section>
 </div>
 </details>
 <section aria-live="polite" class="guide"><div class="guide-step" id="guideStep">1</div><div class="guide-copy"><h2 id="guideTitle">Prenez la cible en photo</h2><p id="guideText">Cadrez toute la cible : les 4 repères noirs doivent être entièrement visibles.</p></div></section>
@@ -105,10 +116,6 @@
         resetBtn: document.getElementById("resetBtn"),
         output: document.getElementById("output"),
         optionsPanel: document.getElementById("optionsPanel"),
-        scalablePicker: document.querySelector(".scalable-picker"),
-        settingsModeLabel: document.getElementById("settingsModeLabel"),
-        mapChoiceStrip: document.getElementById("mapChoiceStrip"),
-        resultChoiceStrip: document.getElementById("resultChoiceStrip"),
           guideStep: document.getElementById("guideStep"),
           guideTitle: document.getElementById("guideTitle"),
           guideText: document.getElementById("guideText"),
@@ -232,7 +239,9 @@
         els.retakePhotoBtn.addEventListener("click", () => els.fileInput.click());
         els.resetBtn.addEventListener("click", resetGame);
 
-
+        for (const button of els.mapButtons) {
+          button.addEventListener("click", () => setMap(button.dataset.map));
+        }
 
         window.addEventListener("beforeunload", () => {
           disposeImage();
@@ -329,89 +338,70 @@
         syncControls();
       }
 
-      const GAME_MODES = {
-        france: {
-          label: "France",
-          modes: [
-            { id: "database", label: "Ville à découvrir" },
-            { id: "real", label: "Ville touchée" }
-          ]
-        },
-        lyon: {
-          label: "Lyon",
-          modes: [
-            { id: "all", label: "Tout" },
-            { id: "bar", label: "Bars" },
-            { id: "restaurant", label: "Restaurants" },
-            { id: "activite", label: "Activités" }
-          ]
-        }
-      };
-
-      function activeModeId() {
-        return state.currentMap === "france" ? state.resultMode : state.lyonMode;
-      }
-
-      function modeLabel(map = state.currentMap, mode = activeModeId()) {
-        const config = GAME_MODES[map];
-        const selected = config?.modes.find((item) => item.id === mode);
-        return `${config?.label || map} · ${selected?.label || mode}`;
-      }
-
       function updateSettingsSummary() {
-        if (els.settingsModeLabel) els.settingsModeLabel.textContent = modeLabel();
-      }
-
-      function makeChoiceChip(label, selected, onClick) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "choice-chip";
-        button.textContent = label;
-        button.setAttribute("aria-pressed", String(selected));
-        button.disabled = state.busy;
-        button.addEventListener("click", onClick);
-        return button;
+        const mapLabel = document.getElementById("settingsMapLabel");
+        const resultLabel = document.getElementById("settingsResultLabel");
+        if (mapLabel) mapLabel.textContent = state.currentMap === "france" ? "France" : "Lyon";
+        if (resultLabel) {
+          if (state.currentMap === "france") {
+            resultLabel.textContent = state.resultMode === "database" ? "Ville à découvrir" : "Ville touchée";
+          } else {
+            const labels = { all: "Tout", bar: "Bars", restaurant: "Restaurants", activite: "Activités" };
+            resultLabel.textContent = labels[state.lyonMode] || "Tout";
+          }
+        }
       }
 
       function renderOptions() {
-        if (!els.mapChoiceStrip || !els.resultChoiceStrip) return;
-        els.mapChoiceStrip.replaceChildren();
-        els.resultChoiceStrip.replaceChildren();
+        const panel = els.optionsPanel;
+        panel.replaceChildren();
 
-        for (const [mapId, config] of Object.entries(GAME_MODES)) {
-          els.mapChoiceStrip.append(makeChoiceChip(config.label, mapId === state.currentMap, () => {
-            if (mapId === state.currentMap) return;
-            state.currentMap = mapId;
-            const available = GAME_MODES[mapId].modes;
-            if (mapId === "france") {
-              if (!available.some((item) => item.id === state.resultMode)) state.resultMode = available[0].id;
-            } else {
-              if (!available.some((item) => item.id === state.lyonMode)) state.lyonMode = available[0].id;
-            }
-            state.runSerial += 1;
-            loadDatabase(mapId).catch(() => { });
-            if (state.targetReady) {
-              state.clickPoint = null;
-              drawTarget();
-            } else if (state.imageReady) {
-              drawOriginalPhoto();
-            }
-            renderOptions();
-            syncControls();
-          }));
-        }
+        const title = document.createElement("h2");
+        title.className = "control-title";
+        title.textContent = "Type de résultat";
+        panel.append(title);
 
-        const currentConfig = GAME_MODES[state.currentMap];
-        const currentMode = activeModeId();
-        for (const mode of currentConfig.modes) {
-          els.resultChoiceStrip.append(makeChoiceChip(mode.label, mode.id === currentMode, () => {
-            if (state.currentMap === "france") state.resultMode = mode.id;
-            else state.lyonMode = mode.id;
+        const choices = document.createElement("div");
+        choices.className = "result-buttons";
+
+        const definitions = state.currentMap === "france"
+          ? [
+              { id: "database", label: "À découvrir", detail: "Un lieu de la sélection Géo Fléchette" },
+              { id: "real", label: "Ville touchée", detail: "La position réelle de votre impact" }
+            ]
+          : [
+              { id: "all", label: "Tout", detail: "Tous les lieux de la sélection" },
+              { id: "bar", label: "Bars", detail: "Bars et lieux pour boire un verre" },
+              { id: "restaurant", label: "Restaurants", detail: "Adresses où manger" },
+              { id: "activite", label: "Activités", detail: "Sorties et lieux à découvrir" }
+            ];
+
+        const currentValue = state.currentMap === "france" ? state.resultMode : state.lyonMode;
+        for (const choice of definitions) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "result-choice";
+          button.setAttribute("aria-pressed", String(choice.id === currentValue));
+
+          const copy = document.createElement("span");
+          copy.className = "result-choice-copy";
+          const label = document.createElement("strong");
+          label.textContent = choice.label;
+          const detail = document.createElement("small");
+          detail.textContent = choice.detail;
+          copy.append(label, detail);
+          button.append(copy);
+
+          button.addEventListener("click", () => {
+            if (state.currentMap === "france") state.resultMode = choice.id;
+            else state.lyonMode = choice.id;
             updateSettingsSummary();
             renderOptions();
             if (state.targetReady && state.clickPoint) runAnalysis();
-          }));
+          });
+          choices.append(button);
         }
+        panel.append(choices);
         updateSettingsSummary();
       }
 
