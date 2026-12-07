@@ -50,6 +50,14 @@
 
 /* Bandeau ferme encore plus sobre */
 .settings-label{font-size:.92em}.settings-toggle{gap:0}.settings-chevron{display:none!important}
+
+/* Apéro + boutons pleine largeur */
+.settings-grid .control-group:first-child .segmented{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%;gap:6px}.settings-grid .control-group:first-child .segment{width:100%;min-width:0!important;justify-content:center}
+.result-buttons.is-france{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}.result-buttons.is-france .result-choice{min-width:0;width:100%;justify-content:center;text-align:center;padding:6px 4px}.result-buttons.is-france .result-choice-copy{justify-items:center}.result-buttons.is-france .result-choice-copy small{max-width:145px}
+@media(max-width:620px){.settings-grid .control-group:first-child .segmented{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.result-buttons.is-france{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.result-buttons.is-france .result-choice{padding:5px 2px}.result-buttons.is-france .result-choice-copy strong{font-size:.66rem}.result-buttons.is-france .result-choice-copy small{font-size:.55rem;line-height:1.08;max-width:100px}}
+
+/* Largeur complete : cartes et 3 options France */
+.settings-grid .control-group:first-child .segmented{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}.settings-grid .control-group:first-child .segment{width:100%;min-width:0}.settings-grid .control-group:first-child{grid-template-columns:auto minmax(0,1fr);width:100%}.result-buttons.is-france{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}.result-buttons.is-france .result-choice{min-width:0;width:100%;justify-content:center;text-align:center;padding:6px 5px}.result-buttons.is-france .result-choice-copy{justify-items:center}.result-buttons.is-france .result-choice-copy small{max-width:180px;text-align:center}@media(max-width:620px){.settings-grid .control-group:first-child .segmented{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.result-buttons.is-france{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.result-buttons.is-france .result-choice{padding:5px 3px}.result-buttons.is-france .result-choice-copy strong{font-size:.69rem}.result-buttons.is-france .result-choice-copy small{font-size:.58rem;line-height:1.08;max-width:110px}}
 </style>
 </head>
 <body>
@@ -87,6 +95,7 @@
         heicUrl: "https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js",
         dbFiles: {
           france: "bdd_france.csv",
+          apero: "bdd_apéro.csv",
           lyon: "bdd_lyon.csv"
         },
         zones: {
@@ -212,6 +221,7 @@
         cityInfoCache: new Map(),
         db: {
           france: { status: "idle", rows: [], error: "" },
+          apero: { status: "idle", rows: [], error: "" },
           lyon: { status: "idle", rows: [], error: "" }
         }
       };
@@ -350,7 +360,8 @@
         if (mapLabel) mapLabel.textContent = state.currentMap === "france" ? "France" : "Lyon";
         if (resultLabel) {
           if (state.currentMap === "france") {
-            resultLabel.textContent = state.resultMode === "database" ? "Ville à découvrir" : "Ville touchée";
+            const labels = { database: "Ville à découvrir", real: "Ville touchée", apero: "Apéro" };
+            resultLabel.textContent = labels[state.resultMode] || "Ville à découvrir";
           } else {
             const labels = { all: "Tout", bar: "Bars", restaurant: "Restaurants", activite: "Activités" };
             resultLabel.textContent = labels[state.lyonMode] || "Tout";
@@ -370,11 +381,13 @@
         const choices = document.createElement("div");
         choices.className = "result-buttons";
         if (state.currentMap === "lyon") choices.classList.add("is-lyon");
+        else choices.classList.add("is-france");
 
         const definitions = state.currentMap === "france"
           ? [
               { id: "database", label: "À découvrir", detail: "Un lieu de la sélection Géo Fléchette" },
-              { id: "real", label: "Ville touchée", detail: "La position réelle de votre impact" }
+              { id: "real", label: "Ville touchée", detail: "La position réelle de votre impact" },
+              { id: "apero", label: "Apéro", detail: "Une bonne bouteille et idées d’accompagnement" }
             ]
           : [
               { id: "all", label: "Tout", detail: "" },
@@ -403,8 +416,10 @@
           button.append(copy);
 
           button.addEventListener("click", () => {
-            if (state.currentMap === "france") state.resultMode = choice.id;
-            else state.lyonMode = choice.id;
+            if (state.currentMap === "france") {
+              state.resultMode = choice.id;
+              if (choice.id === "apero") loadDatabase("apero").catch(() => { });
+            } else state.lyonMode = choice.id;
             updateSettingsSummary();
             renderOptions();
             if (state.targetReady && state.clickPoint) runAnalysis();
@@ -1215,6 +1230,10 @@
           return;
         }
 
+        if (state.resultMode === "apero") {
+          await renderFranceAperoDestination(coordinates, x, y, size);
+          return;
+        }
         await renderFranceRealDestination(coordinates, x, y, size, serial);
       }
 
@@ -1242,6 +1261,31 @@
         });
       }
 
+      async function renderFranceAperoDestination(coordinates, x, y, size) {
+        const rows = await getDatabase("apero");
+        const zone = CONFIG.zones.france;
+        const metropolitanRows = rows.filter((place) => place.lat >= zone.latMin && place.lat <= zone.latMax && place.lon >= zone.lonMin && place.lon <= zone.lonMax);
+        const nearest = findNearest(coordinates.lat, coordinates.lon, metropolitanRows);
+        if (!nearest) throw friendlyError("Base apéro vide", "Aucune entrée exploitable n’a été trouvée dans bdd_apéro.csv.");
+        const place = nearest.place;
+        const name = place.nom || place.name || "Suggestion apéro";
+        drawLabel(ctx, name, x, y, size);
+        renderAperoResult(place);
+      }
+      function renderAperoResult(place) {
+        const root = messageRoot("success");
+        const title = document.createElement("h2"); title.textContent = place.nom || place.name || "Suggestion apéro"; root.append(title);
+        if (place.commentaire) { const p = document.createElement("p"); p.textContent = place.commentaire; root.append(p); }
+        const details = [];
+        if (place.famille) details.push(["Famille", place.famille]);
+        if (place.grande_region) details.push(["Région", place.grande_region]);
+        if (place.appellation_ou_marque) details.push(["Appellation / marque", place.appellation_ou_marque]);
+        if (place.bouteille_ou_style) details.push(["Bouteille / style", place.bouteille_ou_style]);
+        if (place.accord_apero) details.push(["À accompagner avec", place.accord_apero]);
+        if (details.length) root.append(resultGrid(details));
+        const site = safeExternalUrl(place.site_internet); if (site) root.append(primaryLink(site, "En savoir plus"));
+        els.output.replaceChildren(root); els.output.classList.add("is-visible");
+      }
       async function renderFranceRealDestination(coordinates, x, y, size, serial) {
         showMessage("info", "Géocodage en cours", "Recherche de la ville réelle touchée...");
         const place = await reverseGeocode(coordinates.lat, coordinates.lon);
@@ -2439,7 +2483,9 @@
 
         try {
           const text = await fetchText(CONFIG.dbFiles[map], CONFIG.requestTimeoutMs);
-          const rows = parseCsv(text, ";").map(normalizePlace).filter(Boolean);
+          const rows = map === "apero"
+            ? parseAperoCsv(text)
+            : parseCsv(text, ";").map(normalizePlace).filter(Boolean);
           if (rows.length === 0) throw new Error("aucune ligne valide");
 
           db.rows = rows;
@@ -2517,6 +2563,53 @@
           .replace(/^_+|_+$/g, "");
       }
 
+      function parseAperoCsv(text) {
+        const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim());
+        const rows = [];
+        for (let i = 1; i < lines.length; i += 1) {
+          const cells = parseCsvLine(lines[i], ",");
+          if (cells.length < 5) continue;
+          const lat = toNumber(cells[3]);
+          const lon = toNumber(cells[4]);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+          const urlIndex = cells.findIndex((value, index) => index > 4 && /^https?:\/\//i.test(String(value || "").trim()));
+          const tailEnd = urlIndex >= 0 ? urlIndex : cells.length;
+          const tail = cells.slice(9, tailEnd).map(cleanText).filter(Boolean);
+          let commentEnd = -1;
+          for (let j = 0; j < tail.length; j += 1) {
+            if (/[.!?]$/.test(tail[j]) && tail[j].length > 25) commentEnd = j;
+          }
+          const commentIndex = commentEnd >= 0 ? commentEnd : Math.max(0, tail.length - 2);
+          const commentaire = tail[commentIndex] || "";
+          const accord = tail.slice(commentIndex + 1).join(", ");
+          rows.push(normalizePlace({
+            nom: cleanText(cells[2]), latitude: lat, longitude: lon,
+            famille: cleanText(cells[5]), type_entree: cleanText(cells[6]),
+            grande_region: cleanText(cells[7]), sous_region: cleanText(cells[8]),
+            commentaire, accord_apero: accord,
+            site_internet: urlIndex >= 0 ? cleanText(cells[urlIndex]) : ""
+          }));
+        }
+        return rows.filter(Boolean);
+      }
+
+      function parseCsvLine(line, delimiter = ",") {
+        const cells = [];
+        let value = "";
+        let quoted = false;
+        for (let i = 0; i < line.length; i += 1) {
+          const char = line[i];
+          if (char === '"') {
+            if (quoted && line[i + 1] === '"') { value += '"'; i += 1; }
+            else quoted = !quoted;
+          } else if (char === delimiter && !quoted) {
+            cells.push(value); value = "";
+          } else value += char;
+        }
+        cells.push(value);
+        return cells;
+      }
+
       function normalizePlace(row) {
         const lat = toNumber(row.lat ?? row.latitude ?? row.y);
         const lon = toNumber(row.lon ?? row.lng ?? row.longitude ?? row.x);
@@ -2534,6 +2627,12 @@
           region: cleanText(row.region ?? ""),
           departement: cleanText(row.departement ?? row.department ?? ""),
           commentaire: cleanText(row.commentaire ?? row.comment ?? row.description ?? ""),
+          famille: cleanText(row.famille ?? ""),
+          grande_region: cleanText(row.grande_region ?? ""),
+          appellation_ou_marque: cleanText(row.appellation_ou_marque ?? ""),
+          bouteille_ou_style: cleanText(row.bouteille_ou_style ?? ""),
+          accord_apero: cleanText(row.accord_apero ?? ""),
+          site_internet: cleanText(row.site_internet ?? ""),
           adresse: cleanText(row.adresse ?? row.address ?? ""),
           maps: cleanText(row.lien_google_maps ?? row.maps ?? row.google_maps ?? row.googlemap ?? row.url ?? "")
         };
