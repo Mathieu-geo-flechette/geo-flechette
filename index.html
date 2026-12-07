@@ -2483,7 +2483,7 @@
 
         try {
           const text = await fetchText(CONFIG.dbFiles[map], CONFIG.requestTimeoutMs);
-          const rows = parseCsv(text, ",").map(normalizePlace).filter(Boolean);
+          const rows = parseCsv(text, ";").map(normalizePlace).filter(Boolean);
           if (rows.length === 0) throw new Error("aucune ligne valide");
 
           db.rows = rows;
