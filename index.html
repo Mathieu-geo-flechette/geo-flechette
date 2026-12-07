@@ -1266,7 +1266,7 @@
         const zone = CONFIG.zones.france;
         const metropolitanRows = rows.filter((place) => place.lat >= zone.latMin && place.lat <= zone.latMax && place.lon >= zone.lonMin && place.lon <= zone.lonMax);
         const nearest = findNearest(coordinates.lat, coordinates.lon, metropolitanRows);
-        if (!nearest) throw friendlyError("Base apéro vide", "Aucune entrée exploitable n’a été trouvée dans bdd_apéro.csv.");
+        if (!nearest) throw friendlyError("Base apéro vide", "Aucune entrée exploitable n’a été trouvée dans bdd_apero_mymaps.csv.");
         const place = nearest.place;
         const name = place.nom || place.name || "Suggestion apéro";
         drawLabel(ctx, name, x, y, size);
@@ -1283,7 +1283,10 @@
         if (place.bouteille_ou_style) details.push(["Bouteille / style", place.bouteille_ou_style]);
         if (place.accord_apero) details.push(["À accompagner avec", place.accord_apero]);
         if (details.length) root.append(resultGrid(details));
-        const site = safeExternalUrl(place.site_internet); if (site) root.append(primaryLink(site, "En savoir plus"));
+        const maps = safeExternalUrl(place.maps) || googleMapsUrl(`${place.lat},${place.lon}`);
+          root.append(primaryLink(maps, "Ouvrir dans Google Maps"));
+          const site = safeExternalUrl(place.site_internet);
+          if (site) root.append(primaryLink(site, "En savoir plus"));
         els.output.replaceChildren(root); els.output.classList.add("is-visible");
       }
       async function renderFranceRealDestination(coordinates, x, y, size, serial) {
@@ -2483,9 +2486,8 @@
 
         try {
           const text = await fetchText(CONFIG.dbFiles[map], CONFIG.requestTimeoutMs);
-          const rows = map === "apero"
-            ? parseAperoCsv(text)
-            : parseCsv(text, ";").map(normalizePlace).filter(Boolean);
+          const delimiter = map === "apero" ? "," : ";";
+          const rows = parseCsv(text, delimiter).map(normalizePlace).filter(Boolean);
           if (rows.length === 0) throw new Error("aucune ligne valide");
 
           db.rows = rows;
@@ -2630,7 +2632,7 @@
           famille: cleanText(row.famille ?? ""),
           grande_region: cleanText(row.grande_region ?? ""),
           appellation_ou_marque: cleanText(row.appellation_ou_marque ?? ""),
-          bouteille_ou_style: cleanText(row.bouteille_ou_style ?? ""),
+          bouteille_ou_style: cleanText(row.bouteille_ou_style ?? row.produits_styles ?? ""),
           accord_apero: cleanText(row.accord_apero ?? ""),
           site_internet: cleanText(row.site_internet ?? ""),
           adresse: cleanText(row.adresse ?? row.address ?? ""),
