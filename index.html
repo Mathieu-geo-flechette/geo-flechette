@@ -58,6 +58,7 @@
 
 /* Largeur complete : cartes et 3 options France */
 .settings-grid .control-group:first-child .segmented{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}.settings-grid .control-group:first-child .segment{width:100%;min-width:0}.settings-grid .control-group:first-child{grid-template-columns:auto minmax(0,1fr);width:100%}.result-buttons.is-france{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}.result-buttons.is-france .result-choice{min-width:0;width:100%;justify-content:center;text-align:center;padding:6px 5px}.result-buttons.is-france .result-choice-copy{justify-items:center}.result-buttons.is-france .result-choice-copy small{max-width:180px;text-align:center}@media(max-width:620px){.settings-grid .control-group:first-child .segmented{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.result-buttons.is-france{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.result-buttons.is-france .result-choice{padding:5px 3px}.result-buttons.is-france .result-choice-copy strong{font-size:.69rem}.result-buttons.is-france .result-choice-copy small{font-size:.58rem;line-height:1.08;max-width:110px}}
+.result-description{margin:0;color:var(--text)!important;font-size:.98rem;font-weight:650;line-height:1.4;padding:9px 11px;border-left:4px solid var(--accent);border-radius:8px;background:#f4f6f0}
 </style>
 </head>
 <body>
@@ -65,7 +66,7 @@
 <div class="brand"><div aria-hidden="true" class="brand-mark">🎯</div><div><h1>Geo Fléchette</h1><p>Lancez, photographiez, découvrez votre destination.</p></div></div>
 </header>
 <main class="app-shell">
-<details class="settings">
+<details class="settings" open>
 <summary><span class="settings-label">Options de cartes <strong id="settingsMapLabel">France</strong><strong id="settingsResultLabel" class="result-chip">Ville à découvrir</strong></span><span class="settings-toggle" aria-hidden="true"><span class="settings-toggle-text">Modifier</span></span></summary>
 <div class="settings-grid">
 <section aria-label="Choix de la carte" class="control-group"><h2 class="control-title">Carte</h2><div aria-label="Choix de la carte" class="segmented" role="group"><button aria-pressed="true" class="segment" data-map="france" type="button">France</button><button aria-pressed="false" class="segment" data-map="lyon" type="button">Lyon</button></div></section>
@@ -109,7 +110,9 @@
             latMin: 45.70,
             latMax: 45.83,
             lonMin: 4.75,
-            lonMax: 4.92
+            lonMax: 4.92,
+            // Correction Lyon : +0,010° ≈ 1,1 km vers le nord.
+            latOffset: 0.010
           }
         }
       };
@@ -138,6 +141,7 @@
         //statusTitle: document.getElementById("statusTitle"),
         //statusText: document.getElementById("statusText"),
         //engineState: document.getElementById("engineState"),
+        settings: document.querySelector(".settings"),
         mapButtons: Array.from(document.querySelectorAll("[data-map]"))
       };
 
@@ -229,6 +233,7 @@
       init();
 
       function init() {
+        if (els.settings) els.settings.open = true;
         clearCanvas(ctx, els.canvas);
         renderOptions();
         showMessage("info", "Prêt", "Chargez une photo de la cible pour commencer.");
@@ -1112,6 +1117,7 @@
       }
 
       function resetGame() {
+        if (els.settings) els.settings.open = true;
         resetCanvasZoom();
         state.runSerial += 1;
         state.clickPoint = null;
@@ -1356,11 +1362,16 @@
         const title = document.createElement("h2");
         title.textContent = place.nom || place.name || "Lieu inconnu";
         root.append(title);
+        if (place.description) {
+          const description = document.createElement("p");
+          description.className = "result-description";
+          description.textContent = place.description;
+          root.append(description);
+        }
 
         const grid = resultGrid([
           ["Type", place.type || "Non renseigné"],
-          //["Commentaire", place.Commentaire || place.Commentaire || "Non renseignée"],
-          ["Commentaire", place.commentaire || place.commentaire || "Non renseignée"],
+          ["Recommandation", place.commentaire || "Non renseignée"],
 
           //["Adresse", place.adresse || place.address || "Non renseignée"],
           //["Distance", `${numberFormat.format(nearest.distance)} km`],
@@ -1449,7 +1460,9 @@
         const mercTop = mercatorY(zone.latMax);
         const mercBottom = mercatorY(zone.latMin);
         const mercY = mercTop + ny * (mercBottom - mercTop);
-        const lat = latitudeFromMercatorY(mercY);
+        const rawLat = latitudeFromMercatorY(mercY);
+        const latOffset = Number(zone.latOffset || 0);
+        const lat = clamp(rawLat + latOffset, zone.latMin, zone.latMax);
 
         return { lon, lat };
       }
@@ -1503,10 +1516,10 @@
         if (labelY > heightLimit - padding) labelY = heightLimit - padding;
 
         context.lineJoin = "round";
-        context.strokeStyle = "rgba(0, 0, 0, 0.88)";
+        context.strokeStyle = "rgba(35, 54, 42, 0.96)";
         context.lineWidth = Math.max(4, fontSize * 0.16);
         context.strokeText(label, labelX, labelY, maxWidth);
-        context.fillStyle = "#ffd166";
+        context.fillStyle = "#fffdf4";
         context.fillText(label, labelX, labelY, maxWidth);
         context.restore();
       }
@@ -2624,7 +2637,8 @@
           sous_categorie: cleanText(row.sous_categorie ?? row.subcategory ?? row.souscategorie ?? ""),
           region: cleanText(row.region ?? row.grande_region ?? ""),
           departement: cleanText(row.departement ?? row.department ?? row.sous_region ?? ""),
-          commentaire: cleanText(row.commentaire ?? row.Commentaire ?? row.comment ?? row.description ?? ""),
+          description: cleanText(row.description ?? row.Description ?? ""),
+          commentaire: cleanText(row.commentaire ?? row.Commentaire ?? row.comment ?? ""),
           famille: cleanText(row.famille ?? ""),
           type_entree: cleanText(row.type_entree ?? ""),
           grande_region: cleanText(row.grande_region ?? row.region ?? ""),
